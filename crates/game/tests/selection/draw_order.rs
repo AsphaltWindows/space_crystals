@@ -135,9 +135,9 @@ fn a_unit_walking_out_of_a_portal_is_drawn_and_picked_above_it() {
 }
 
 /// Player 1's Bio Portal, unturned (open north and east), on tiles (23, 12) to (25, 14): x 1472 to 1664, y 768 to 960
-/// in the world view, its centre (1568, 864). Mountains on the five tiles along its north side and a column of six
-/// Drones of player 2's east of it, a Sabre's radius off its east side, leave no open direction free: the Sabre
-/// Legionnaire it trains, rallied east, walks out east all the same and stops half out against the Drones, its centre
+/// in the world view, its centre (1568, 864). Mountains on the five tiles along its north side and a column of three
+/// Shield Batteries of player 2's east of it, a Sabre's radius off its east side, leave no open direction free: the
+/// Sabre Legionnaire it trains, rallied east, walks out east all the same and stops half out against them, its centre
 /// on the footprint's east side ([`HALF_OUT`]), as `sc_sim`'s `production::half_out` tests have it. Player 1's Egress
 /// Node (2) far off.
 fn walled_in_bio_portal() -> Scenario {
@@ -149,10 +149,10 @@ fn walled_in_bio_portal() -> Scenario {
         .faction(PlayerId(2), Faction::Colonists)
         .spawn(ObjectKind::BioPortal, Some(P1), tile(23, 12))
         .spawn(ObjectKind::EgressNode, Some(P1), tile(4, 40));
-    for k in 0..6 {
-        let x = 1664.0 + sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 + 18.0;
-        let at = Vec2::new(x, 786.0 + 36.0 * k as f32);
-        builder = builder.spawn(ObjectKind::Drone, Some(PlayerId(2)), SpawnAt::Point(at));
+    for k in 0..3 {
+        let x = 1664.0 + sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 + 48.0;
+        let at = Vec2::new(x, 834.0 + 60.0 * k as f32);
+        builder = builder.spawn(ObjectKind::ShieldBattery, Some(PlayerId(2)), SpawnAt::Point(at));
     }
     builder.build()
 }

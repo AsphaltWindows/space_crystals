@@ -1,7 +1,9 @@
 //! Helpers for the doorway tests (`exit`, `stalls`, `portals`).
 
 use sc_sim::testing::TestSim;
-use sc_sim::{DebugCommand, Door, Doorway, ExitDoor, ObjectId, ProductionCommand, Sim, SimEvent, Target, Tick, Vec2};
+use sc_sim::{
+    DebugCommand, Door, Doorway, ExitDoor, ObjectId, ProductionCommand, Shape, Sim, SimEvent, Target, Tick, Vec2,
+};
 
 use super::{P1, PK, production};
 
@@ -77,8 +79,9 @@ pub(super) fn waiting(sim: &Sim, producer: ObjectId) -> bool {
 
 /// Steps once and checks the doorway rule from outside, for every unit: a unit overlaps a producer (a Barracks, a
 /// portal) only while it is that producer's released unit, and one that is out never overlaps a producer again. The
-/// doorway holds a released unit while its box overlaps the footprint ([`ExitDoor::holds`]); any other unit overlaps
-/// it by its Silhouette, and a round one's box may reach past a corner its circle stays clear of.
+/// doorway holds a released unit while its box (around its Silhouette as it lies) overlaps the footprint
+/// ([`ExitDoor::holds`]); any other unit overlaps it by its Silhouette, and a round one's box may reach past a corner
+/// its circle stays clear of.
 pub(super) fn step_checked(t: &mut TestSim, out: &mut Vec<ObjectId>) {
     t.step();
     let sim = t.sim();
@@ -93,7 +96,7 @@ pub(super) fn step_checked(t: &mut TestSim, out: &mut Vec<ObjectId>) {
         .collect();
     for o in sim.objects().filter(|o| o.mover.is_some()) {
         let exit = o.mover.as_ref().unwrap().exit;
-        let half = o.def().half_extents().unwrap();
+        let half = Shape::of(o).bound_half();
         for (building, door, lo, hi) in &doors {
             let overlaps = match o.def().radius() {
                 Some(radius) if exit != Some(*building) => o.pos.distance(o.pos.clamp(*lo, *hi)) < radius,

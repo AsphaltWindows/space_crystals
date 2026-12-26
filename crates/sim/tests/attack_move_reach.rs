@@ -258,7 +258,7 @@ fn an_enemy_is_judged_again_when_the_known_obstacles_change() {
 fn a_unit_judges_a_bounded_number_of_enemies_per_tick() {
     let mut builder = ScenarioBuilder::new(WALL).spawn(PK, Some(P1), SpawnAt::Point(centre(15, 1))); // 1
     for i in 0..6 {
-        let at = centre(15, 5) + v(40.0 * (i as f32 - 2.5), -16.0);
+        let at = centre(15, 5) + v(52.0 * (i as f32 - 2.5), -16.0);
         builder = builder.spawn(DRONE, Some(P2), SpawnAt::Point(at)); // 2 to 7
     }
     let mut t = builder.start();

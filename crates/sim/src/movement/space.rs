@@ -43,6 +43,7 @@ impl Oriented {
             outline: None,
             facing,
             axis: math::facing_vector(facing),
+            corner_first: false,
         }
     }
 
@@ -51,6 +52,7 @@ impl Oriented {
     pub(crate) fn of(def: &'static ObjectDef, half: Vec2, facing: f32) -> Self {
         Self {
             outline: def.outline(),
+            corner_first: def.corner_first(),
             ..Self::facing(half, facing)
         }
     }

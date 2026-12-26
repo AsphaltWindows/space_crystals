@@ -256,7 +256,7 @@ fn a_drone_becomes_a_beacon_in_place_and_back() {
         (drone, ObjectKind::Beacon, Some(P1), Some(footprint))
     );
     assert_eq!((beacon.pos, beacon.prev_pos, beacon.facing), (centre, centre, 1.0));
-    assert_eq!(beacon.hp, Some(20.0), "the Drone's HP, below the Beacon's MaxHP");
+    assert_eq!(beacon.hp, Some(30.0), "the Drone's HP, below the Beacon's MaxHP");
     assert!(beacon.orders.is_none() && beacon.mover.is_none() && beacon.attack.is_none());
     assert!(beacon.production.is_none() && beacon.constructor.is_none());
     assert_eq!(
@@ -281,7 +281,7 @@ fn a_drone_becomes_a_beacon_in_place_and_back() {
     let back = object(&sim, 1);
     assert_eq!(
         (back.kind, back.pos, back.placement, back.hp),
-        (ObjectKind::Drone, centre, None, Some(20.0))
+        (ObjectKind::Drone, centre, None, Some(30.0))
     );
     assert_eq!(
         (&back.orders, &back.mover),

@@ -195,7 +195,8 @@ fn the_viewers_own_observer_is_drawn_and_selectable() {
 }
 
 /// A detector of the viewer's near an enemy Observer: drawn normally, selectable, attackable, on the minimap; flown
-/// away: a refraction again.
+/// away: a refraction again. The Rocketman's rockets, while the poke ends, shoot the first Observer down (30 HP and 10
+/// shields), so the detector leaves another one (4) where it stood.
 #[test]
 fn a_detected_observer_is_drawn_and_targetable_until_the_detector_leaves() {
     let mut app = field(&[
@@ -208,13 +209,26 @@ fn a_detected_observer_is_drawn_and_targetable_until_the_detector_leaves() {
     let (picked, given_orders) = poke(&mut app, 2);
     assert_eq!(picked, [2, 2]);
     assert_eq!(given_orders, [OrderKind::Attack(ObjectId(2))]);
+    assert!(
+        app.world().resource::<SimRes>().object(ObjectId(2)).is_none(),
+        "shot down"
+    );
+    let another = DebugCommand::Spawn {
+        kind: ObjectKind::Observer,
+        owner: Some(P2),
+        at: point(ENEMY_AT),
+        orientation: Default::default(),
+    };
+    submit(&mut app, P1, Command::Debug(another));
+    updates(&mut app, 2);
+    assert!(shown(&mut app, 4), "detected");
 
     send(&mut app, P1, 3, Vec2::new(ENEMY_AT.x, 2900.0));
     updates(&mut app, 600);
     assert!(pos(&app, 3).distance(ENEMY_AT) > 11.0 * 64.0);
-    assert_eq!(refractions(&mut app), [2]);
-    assert!(!shown(&mut app, 2) && !on_minimap(&app, 2));
-    let (picked, given_orders) = poke(&mut app, 2);
+    assert_eq!(refractions(&mut app), [4]);
+    assert!(!shown(&mut app, 4) && !on_minimap(&app, 4));
+    let (picked, given_orders) = poke(&mut app, 4);
     assert_eq!(picked, Vec::<u32>::new());
     assert!(
         matches!(&given_orders[..], [OrderKind::Move(Target::Point(_))]),

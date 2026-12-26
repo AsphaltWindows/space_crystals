@@ -90,8 +90,8 @@ fn the_robo_portal_trains_an_observer_only_with_a_relay_array() {
     let found = observers(&t);
     assert_eq!(found.len(), 1, "trained");
     let o = t.sim().object(found[0]).unwrap();
-    assert_eq!((o.hp, o.owner), (Some(40.0), Some(P1)));
-    assert_eq!(o.kind.def().max_shields, Some(20.0));
+    assert_eq!((o.hp, o.owner), (Some(30.0), Some(P1)));
+    assert_eq!(o.kind.def().max_shields, Some(10.0));
     assert!(o.kind.def().always_invisible && t.sim().hidden_from(o, P2) && !t.sim().hidden_from(o, P1));
 
     let mut t = portal(true);

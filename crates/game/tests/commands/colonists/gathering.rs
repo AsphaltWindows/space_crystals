@@ -293,7 +293,7 @@ fn a_drone_shows_the_load_it_carries() {
     let mut app = gathering_game();
     click(&mut app, home(A), &[]);
     assert_eq!(selected(&app), [A]);
-    let idle = "Player 1\nHP 20 / 20\nShields 10 / 10";
+    let idle = "Player 1\nHP 30 / 30\nShields 10 / 10";
     assert_eq!(info_lines(&mut app).as_deref(), Some(idle));
     assert!(!load_shown(&mut app, A));
 

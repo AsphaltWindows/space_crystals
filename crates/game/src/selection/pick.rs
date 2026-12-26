@@ -84,6 +84,9 @@ pub struct Selectable {
     /// The box it is drawn in (view space): a unit's silhouette or a tile-based object's footprint, lifted by the
     /// height it stands at.
     pub rect: Rect,
+    /// A turned square's Silhouette as it is drawn, its diamond (`sc_sim::ObjectDef::corner_first`): a click picks
+    /// the unit on the diamond only, not in the corners of [`Selectable::rect`]. `None` picks by the box alone.
+    pub silhouette: Option<Shape>,
     /// Its ground y, which orders the drawing within its layer (`crate::object_render::draw_layer`): southern objects
     /// are drawn in front.
     pub depth: f32,
@@ -106,6 +109,7 @@ impl Selectable {
             None => Vec2::splat(SU_PER_GU / 4.0),
         };
         let drawn = drawn_at_height(pos, body_height(map, object, pos, look));
+        let silhouette = (object.def().corner_first()).then(|| Shape::silhouette(object.kind, drawn, object.facing));
         Self {
             id: object.id,
             kind: object.kind,
@@ -113,6 +117,7 @@ impl Selectable {
             relation,
             drawn,
             rect: Rect::from_center_half_size(drawn, half),
+            silhouette,
             depth: pos.y,
         }
     }
@@ -135,8 +140,15 @@ impl Selectable {
             relation,
             drawn,
             rect: Rect::from_center_half_size(drawn, half),
+            silhouette: None,
             depth: center.y,
         }
+    }
+
+    /// Whether a click at the view point `view` lands on it, within `slop`: in its box, and on its diamond if it
+    /// has one ([`Selectable::silhouette`]).
+    pub fn covers(&self, view: Vec2, slop: f32) -> bool {
+        self.rect.inflate(slop).contains(view) && self.silhouette.is_none_or(|s| s.distance_to(view) <= slop)
     }
 
     pub fn category(&self) -> Category {
@@ -340,7 +352,7 @@ impl Selectables {
 /// Of `objects`, the one a click at the view point `view` picks, within `slop` of its box ([`Selectables::at`]).
 fn pick<'a>(objects: impl Iterator<Item = &'a Selectable>, view: Vec2, slop: f32) -> Option<&'a Selectable> {
     let over_resources = |o: &Selectable| o.category() != Category::Resource;
-    objects.filter(|o| o.rect.inflate(slop).contains(view)).max_by(|a, b| {
+    objects.filter(|o| o.covers(view, slop)).max_by(|a, b| {
         (draw_layer(a.kind).cmp(&draw_layer(b.kind)))
             .then(a.depth.total_cmp(&b.depth))
             .then(over_resources(a).cmp(&over_resources(b)))
@@ -367,6 +379,7 @@ mod tests {
             relation,
             drawn: at,
             rect: Rect::from_center_half_size(at, Vec2::splat(12.0)),
+            silhouette: None,
             depth: at.y,
         }
     }

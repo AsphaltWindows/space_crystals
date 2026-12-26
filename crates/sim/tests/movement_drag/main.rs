@@ -9,9 +9,12 @@
 //!   move, a Stop in full flight and its drift, and arrival within reach of a patch;
 //! - `terrain`: Rugged terrain at half speed, a wall met at speed, and a wall the Drone only touches;
 //! - `momentum`: the momentum as state: a save in full flight, the amended I5 and I7 from their wrong side, and a
-//!   teleport.
+//!   teleport;
+//! - `machines`: the Robo Portal's three machines: the Drone's start, the Observer's pace and turn beside it, and the
+//!   Transporter's speed, turn and drift.
 
 mod flight;
+mod machines;
 mod momentum;
 mod terrain;
 
@@ -25,8 +28,9 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const DRONE: ObjectKind = ObjectKind::Drone;
-/// Half the Drone's Silhouette.
-const HALF: f32 = 18.0;
+/// How far the Drone reaches from its centre along an axis while it faces along one: its diamond's corner, half the
+/// diagonal of its 36 su square (`factions/colonists/units/drone.md > Silhouette`).
+const HALF: f32 = sc_sim::Footprint::diamond_half(36.0);
 /// `factions/colonists/units/drone.md`: the equilibrium of its thrust and drag, space units per tick (192 su/s).
 const TOP: f32 = 6.0;
 /// Its scheme from rest (`movement::drag`): what a tick's drag leaves of the velocity, the frame's `1 − DragRatio`

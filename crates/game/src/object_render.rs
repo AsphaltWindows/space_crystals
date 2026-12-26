@@ -18,8 +18,9 @@
 //! ([`draw_layer`]). Placeholder shapes stand in until the art direction is settled, each kind's look in
 //! its module ([`Look`], `crate::kinds`; drawn by [`units`], [`structures`] and [`resources`]): a unit is
 //! a shape of its own per kind, its silhouette's size, in its owner's colour, with a tick showing its
-//! facing. A square or octagonal body (the Guard's, the Colonists' units') stays axis-aligned, like its
-//! collision box, and only its tick turns ([`FacingTick`]); the Colonists' units and the Peacekeepers
+//! facing. A square or octagonal body (the Guard's, the Legionnaires') stays axis-aligned, like its
+//! collision box, and only its tick turns ([`FacingTick`]); a turned square's (the Robo Portal's machines') is its
+//! diamond, which turns with the facing as its collision shape does; the Colonists' units and the Peacekeepers
 //! carry a tag naming their type ([`UnitTag`]), upright, above the command indicators so that no marker
 //! hides it. A Peacekeeper's raised Riot Shield is a pale arc in front of it ([`RiotShieldVisual`]),
 //! growing out of its body as the shield goes up and shrinking back as it comes down: the Peacekeeper

@@ -166,7 +166,8 @@ fn defs_are_consistent() {
             footprint @ (Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }
-            | Footprint::RoundedTrapezoid { .. }) => {
+            | Footprint::RoundedTrapezoid { .. }
+            | Footprint::Diamond { .. }) => {
                 let built = match footprint {
                     Footprint::Trapezoid {
                         length, front, rear, ..
@@ -182,6 +183,7 @@ fn defs_are_consistent() {
                         radius,
                         ..
                     } => Footprint::rounded_trapezoid(length, front, rear, radius),
+                    Footprint::Diamond { side, .. } => Footprint::diamond(side),
                     _ => unreachable!(),
                 };
                 assert_eq!(footprint, built, "{name}: its vertices aren't its builder's");
@@ -748,7 +750,7 @@ fn only_a_plate_and_a_patch_may_overlap() {
 }
 
 /// `systems/units.md > Air Collision > SeparationRadius`: every air unit has one, and no other unit has one. It is
-/// larger than the Silhouette's longer side.
+/// larger than the Silhouette's longer side (a turned square's own side, not the box around it).
 #[test]
 fn air_units_keep_apart_by_a_circle_round_their_silhouette() {
     for &kind in ObjectKind::ALL {
@@ -757,10 +759,10 @@ fn air_units_keep_apart_by_a_circle_round_their_silhouette() {
             continue;
         };
         let air = unit.base_def().domain == Domain::Air;
-        let silhouette = def.silhouette().expect("a unit has a Silhouette");
+        let side = def.longer_side().expect("a unit has a Silhouette");
         match unit.separation_radius {
             Some(radius) => assert!(
-                air && radius.is_finite() && radius > silhouette.max_element(),
+                air && radius.is_finite() && radius > side,
                 "{kind:?}: a SeparationRadius of {radius} su"
             ),
             None => assert!(!air, "{kind:?}: an air unit without a SeparationRadius"),
@@ -876,4 +878,25 @@ fn a_rounded_trapezoid_s_outline_is_the_trapezoid_with_rounded_corners() {
     assert_eq!(warden.outline(), Some(&outline[..]));
     assert_eq!(warden.silhouette(), Some(Vec2::new(112.0, 84.0)));
     assert!(warden.silhouette_turns());
+}
+
+/// A turned square's corners are half its diagonal from its centre, rounded up to a 256th of a space unit
+/// ([`Footprint::diamond_half`]): its box then adds to a tile's edge and back without rounding.
+#[test]
+fn a_diamond_s_half_is_its_half_diagonal_rounded_up_to_a_256th() {
+    for side in [36.0_f32, 48.0] {
+        let half = Footprint::diamond_half(side);
+        let exact = side * core::f32::consts::FRAC_1_SQRT_2;
+        assert!(half >= exact && half - exact < 1.0 / 256.0, "{side}: {half}");
+        assert_eq!((half * 256.0).fract(), 0.0, "{side}: {half}");
+        for edge in [64.0_f32, 640.0, 1024.0, 4032.0] {
+            assert_eq!((edge + half) - half, edge, "{side} at {edge}");
+            assert_eq!((edge - half) + half, edge, "{side} at {edge}");
+        }
+    }
+    assert_eq!(Footprint::diamond_half(36.0), 6517.0 / 256.0);
+    let Footprint::Diamond { outline, .. } = Footprint::diamond(36.0) else {
+        unreachable!()
+    };
+    assert_eq!(outline[0], Vec2::new(Footprint::diamond_half(36.0), 0.0));
 }

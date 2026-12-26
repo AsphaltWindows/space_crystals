@@ -50,8 +50,8 @@ fn shots_at(t: &TestSim, target: ObjectId) -> Vec<Tick> {
 }
 
 /// An Assault Bike (player 1, id 1) drives east along y = 400 from x = 200 on a Move ordered at 0.125 s (tick 4), at 32
-/// frames a second (`core/scale.md > SimulationFrame`). It accelerates to its top speed (12 su a tick) and veers round
-/// the Drone beside its start. Three unarmed enemy Drones of player 2: [`NEAR`] at (260, 420), 41 su from the Bike's
+/// frames a second (`core/scale.md > SimulationFrame`). It accelerates to its top speed (12 su a tick) and passes
+/// the Drone beside its start. Three unarmed enemy Drones of player 2: [`NEAR`] at (270, 445), 63 su from the Bike's
 /// centre to its shape at tick 4 and ahead of it, so inside its MinRange (96 su) with part of it in the turret's arc;
 /// [`AHEAD`] at (800, 400); [`BESIDE`] at (700, 470), 70 su off the road.
 ///
@@ -67,7 +67,7 @@ fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_
     let v = Vec2::new;
     let mut t = ScenarioBuilder::new(&open).start();
     t.spawn_unit_at(1, ObjectKind::AssaultBike, P1, v(200.0, 400.0))
-        .spawn_unit_at(1, ObjectKind::Drone, P2, v(260.0, 420.0))
+        .spawn_unit_at(1, ObjectKind::Drone, P2, v(270.0, 445.0))
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(800.0, 400.0))
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(700.0, 470.0))
         .order_at(4, P1, &[BIKE], OrderKind::Move(Target::Point(v(1800.0, 400.0))), false)
@@ -118,7 +118,7 @@ fn backing_off(t: &TestSim) -> bool {
 }
 
 /// The Bike at (400, 400), facing east, ordered at tick 2 to attack A (id 2), an enemy Drone standing behind it at
-/// (340, 400), 6 su clear of its rear, inside its MinRange: it backs off from A
+/// (332.5, 400), 6 su clear of its rear, inside its MinRange: it backs off from A
 /// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), and as it can't turn on the
 /// spot it drives straight on, east, in ticks 2 to 20, its turret locked on A throughout
 /// (`systems/controls/commands.md > TurretCommandState > When a lock ends`). Its 40° arc allows it no shot as it backs
@@ -133,7 +133,7 @@ fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and
     let (a, c) = (ObjectId(2), ObjectId(3));
     let mut t = ScenarioBuilder::new(&open).start();
     t.spawn_unit_at(1, ObjectKind::AssaultBike, P1, v(400.0, 400.0))
-        .spawn_unit_at(1, ObjectKind::Drone, P2, v(340.0, 400.0))
+        .spawn_unit_at(1, ObjectKind::Drone, P2, v(332.5, 400.0))
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(700.0, 330.0))
         .order_at(2, P1, &[BIKE], OrderKind::Attack(a), false)
         .order_at(2, P2, &[c], OrderKind::Move(Target::Point(v(700.0, 1400.0))), false)

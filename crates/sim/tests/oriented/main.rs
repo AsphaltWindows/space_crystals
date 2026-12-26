@@ -6,10 +6,13 @@
 //! - `soak`: Seekers among Guards and Peacekeepers on a map of walls and gaps, under seeded random orders: the
 //!   invariants hold after every tick, the no-overlap invariant I1 between turned shapes among them, and every move
 //!   ends.
+//! - `diamond`: the Robo Portal's machines fly corner first, a square turned 45° to the facing: the Drone's diamond as
+//!   it goes and turns, through a one-tile gap and against a wall, and the Observer's and the Transporter's.
 //!
 //! A turn's halving, the 48 su gap and a turn beside a wall are the sim's unit tests (`movement/collide/turn/tests.rs`,
 //! on a Seeker given a TurnRate: its own turning isn't built), the geometry `shape/tests.rs`.
 
+mod diamond;
 mod range;
 mod soak;
 

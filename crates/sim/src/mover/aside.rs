@@ -27,10 +27,16 @@ impl StepAside {
     }
 
     /// Whether a unit that moved from `from` to `pos` has made the step: it is on its end, or past it (a unit with
-    /// momentum), along the step's axis or its direction.
-    pub fn is_done(&self, from: Vec2, pos: Vec2) -> bool {
+    /// momentum), along the step's axis or its direction. A unit with momentum (`momentum`, DragMovement's) has made
+    /// a step to a point too once, having moved, it is no nearer to it: passing beside its end, it would circle it
+    /// for good.
+    pub fn is_done(&self, from: Vec2, pos: Vec2, momentum: bool) -> bool {
         match self.end {
-            Some(end) => pos == end || (end - from).dot(end - pos) <= 0.0,
+            Some(end) => {
+                pos == end
+                    || (end - from).dot(end - pos) <= 0.0
+                    || (momentum && pos != from && end.distance_squared(pos) >= end.distance_squared(from))
+            }
             None => {
                 let axis = self.axis();
                 (self.to - from[axis]) * (self.to - pos[axis]) <= 0.0

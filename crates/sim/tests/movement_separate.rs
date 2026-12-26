@@ -6,12 +6,14 @@
 use sc_sim::orders::state::{Behaviour, GatherPhase};
 use sc_sim::testing::invariants::Invariants;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, Sim, SpawnAt, Tick, TickInputs, TilePos, Vec2};
+use sc_sim::{Object, ObjectId, ObjectKind, OrderKind, PlayerId, Shape, Sim, SpawnAt, Tick, TickInputs, TilePos, Vec2};
 
 const P1: PlayerId = PlayerId(1);
 const DRONE: ObjectKind = ObjectKind::Drone;
-/// Half the Drone's Silhouette, 36 × 36 space units.
-const HALF: f32 = 18.0;
+/// Half the box around the Drone's Silhouette, a 36 su square turned 45°: half its diagonal, about 25.5 su.
+const HALF: f32 = sc_sim::Footprint::diamond_half(36.0);
+/// The ticks a Drone takes to step off another on its point at 1 su a tick: the box around its diamond, about 51 su.
+const SPAN: Tick = 51;
 
 fn id(n: u32) -> ObjectId {
     ObjectId(n)
@@ -23,9 +25,12 @@ fn is_mining(t: &TestSim, n: u32) -> bool {
     matches!(state, Some(Behaviour::Gather(gather)) if matches!(gather.phase, GatherPhase::Mining { .. }))
 }
 
+fn shape(t: &TestSim, n: u32) -> Shape {
+    Shape::of(t.sim().object(id(n)).expect("exists"))
+}
+
 fn overlap(t: &TestSim, a: u32, b: u32) -> bool {
-    let d = (t.pos(a) - t.pos(b)).abs();
-    d.x < 2.0 * HALF && d.y < 2.0 * HALF
+    shape(t, a).overlaps(&shape(t, b))
 }
 
 /// Two Drones of player 1 on one patch (ids: patch 1, node 2, Drones 3 and 4), stepped until Drone 3 mines with
@@ -34,7 +39,7 @@ fn one_inside_the_other() -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(14); 10].join("\n"))
         .spawn(ObjectKind::CrystalPatch, None, SpawnAt::Tile(TilePos::new(6, 2)))
         .spawn(ObjectKind::EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(6, 5)))
-        .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(416.0, 250.0)))
+        .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(416.0, 240.0)))
         .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(420.0, 294.0)))
         .start();
     t.order_at(1, P1, &[id(3), id(4)], OrderKind::Gather(id(1)), false);
@@ -66,16 +71,13 @@ fn two_idle_drones_inside_each_other_drift_apart() {
             "tick {}: farther apart every tick",
             t.sim().tick()
         );
-        assert!(ticks <= 36, "{}", t.ascii(None));
+        assert!(ticks <= SPAN, "{}", t.ascii(None));
     }
     let (a, b) = (t.pos(3), t.pos(4));
     assert!(a != first && b != second, "both moved: {a} and {b}");
-    // Just until clear: their boxes touch, on the axis they parted along.
-    let d = (a - b).abs();
-    assert!(
-        d.max_element() >= 2.0 * HALF && d.max_element() < 2.0 * HALF + 0.01,
-        "{d}"
-    );
+    // Just until clear: their diamonds touch, give or take the last tick's step of 1 su.
+    let gap = shape(&t, 3).gap(&shape(&t, 4));
+    assert!((0.0..1.0).contains(&gap), "{gap}");
     for _ in 0..80 {
         t.step();
         assert_eq!((t.pos(3), t.pos(4)), (a, b), "tick {}: they stand", t.sim().tick());
@@ -104,10 +106,10 @@ fn a_drone_stopped_inside_a_mining_drone_moves_off_alone() {
                 t.sim().tick()
             );
         }
-        assert!(ticks <= 36, "{}", t.ascii(None));
+        assert!(ticks <= SPAN, "{}", t.ascii(None));
     }
     let off = t.pos(4);
-    assert!(off != waiter && off.distance(waiter) <= 36.0, "{waiter} to {off}");
+    assert!(off != waiter && off.distance(waiter) <= 2.0 * HALF, "{waiter} to {off}");
     // Apart, they collide like any two units, and never overlap again (I1, every tick).
     for _ in 0..600 {
         t.step();
@@ -145,7 +147,7 @@ fn a_unit_with_a_command_is_never_moved_off() {
 fn stack(kind: ObjectKind, count: u32, at: Vec2) -> Sim {
     let mut scenario = ScenarioBuilder::new(&vec![".".repeat(16); 12].join("\n"));
     for i in 0..count {
-        scenario = scenario.spawn(kind, Some(P1), SpawnAt::Point(Vec2::new(60.0 + 50.0 * i as f32, 60.0)));
+        scenario = scenario.spawn(kind, Some(P1), SpawnAt::Point(Vec2::new(60.0 + 60.0 * i as f32, 60.0)));
     }
     let mut json = serde_json::to_value(scenario.start().sim()).expect("a state serializes");
     for object in json["objects"].as_array_mut().expect("the objects are a list") {
@@ -159,18 +161,16 @@ fn stack(kind: ObjectKind, count: u32, at: Vec2) -> Sim {
 /// their half width: a square's, or a round Silhouette's radius if `round`.
 fn separates_within(sim: &mut Sim, half: f32, round: bool, limit: Tick) -> Tick {
     let mut invariants = Invariants::new(sim);
-    let overlap = |a: Vec2, b: Vec2| {
+    let overlap = |a: &Object, b: &Object| {
         if round {
-            a.distance(b) < 2.0 * half - 1e-3
+            a.pos.distance(b.pos) < 2.0 * half - 1e-3
         } else {
-            (a - b).abs().max_element() < 2.0 * half
+            Shape::of(a).overlaps(&Shape::of(b))
         }
     };
     let stacked = |sim: &Sim| {
-        let at: Vec<Vec2> = sim.objects().map(|o| o.pos).collect();
-        at.iter()
-            .enumerate()
-            .any(|(i, a)| at[i + 1..].iter().any(|b| overlap(*a, *b)))
+        let objects: Vec<&Object> = sim.objects().collect();
+        (objects.iter().enumerate()).any(|(i, a)| objects[i + 1..].iter().any(|b| overlap(a, b)))
     };
     for tick in 1..=limit {
         sim.step(&TickInputs::default());
@@ -186,7 +186,8 @@ fn separates_within(sim: &mut Sim, half: f32, round: bool, limit: Tick) -> Tick 
 }
 
 /// Units never stay stacked indefinitely: 2, 3, 5 and 8 idle Drones on one point come apart within the documented bound
-/// of `movement::separate`, 36 ticks for each unit but the first (36 su at 1 su a tick), without ever entering a unit
+/// of `movement::separate`, 51 ticks for each unit but the first (the box around a Drone's diamond, about 51 su, at 1
+/// su a tick), without ever entering a unit
 /// they didn't overlap (I1), and then stand. Peacekeepers too, round and 27 su wide, which walk off in their stride's
 /// steps (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): 7 ticks each at most, up to
 /// four to turn by 45° a tick (the last also the stride's first step, 7.2 su) and three more steps of the first part of
@@ -194,7 +195,7 @@ fn separates_within(sim: &mut Sim, half: f32, round: bool, limit: Tick) -> Tick 
 #[test]
 fn a_stack_of_idle_units_on_one_point_separates_within_the_bound() {
     let radius = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
-    for (kind, half, round, each) in [(DRONE, HALF, false, 36), (ObjectKind::Peacekeeper, radius, true, 7)] {
+    for (kind, half, round, each) in [(DRONE, HALF, false, SPAN), (ObjectKind::Peacekeeper, radius, true, 7)] {
         for count in [2, 3, 5, 8] {
             let mut sim = stack(kind, count, Vec2::new(500.0, 400.0));
             let ticks = separates_within(&mut sim, half, round, each * (count - 1));
@@ -214,7 +215,7 @@ fn a_stack_of_idle_units_on_one_point_separates_within_the_bound() {
 #[test]
 fn a_stack_in_a_corner_separates_too() {
     let mut sim = stack(DRONE, 4, Vec2::new(HALF, HALF));
-    separates_within(&mut sim, HALF, false, 36 * 3 * 2);
+    separates_within(&mut sim, HALF, false, SPAN * 3 * 2);
 }
 
 /// **Negative test** of I5/I7's exception for separating units (`docs/movement.md > 8`): it is for a unit without a
@@ -257,7 +258,7 @@ fn an_idle_drone_moves_off_one_that_dies_in_the_same_tick() {
     let at = Vec2::new(300.0, 300.0);
     let scenario = ScenarioBuilder::new(&vec![".".repeat(16); 12].join("\n"))
         .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(100.0, 100.0)))
-        .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(150.0, 100.0)))
+        .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(170.0, 100.0)))
         .spawn(
             ObjectKind::Peacekeeper,
             Some(PlayerId(2)),
@@ -287,16 +288,13 @@ fn an_idle_drone_moves_off_one_that_dies_in_the_same_tick() {
         }
         let alive: Vec<ObjectId> = sim.objects().filter(|o| o.kind == DRONE).map(|o| o.id).collect();
         if let [survivor] = alive[..] {
-            let was = |n: ObjectId| before.object(n).expect("both were there").pos;
+            let was = |n: ObjectId| Shape::of(before.object(n).expect("both were there"));
             let dead = before
                 .objects()
                 .find(|o| o.kind == DRONE && o.id != survivor)
                 .expect("two Drones")
                 .id;
-            assert!(
-                (was(survivor) - was(dead)).abs().max_element() < 2.0 * HALF,
-                "they overlapped"
-            );
+            assert!(was(survivor).overlaps(&was(dead)), "they overlapped");
             let moved = sim.object(survivor).expect("it survived");
             assert_ne!(
                 moved.pos, moved.prev_pos,

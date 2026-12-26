@@ -23,7 +23,7 @@ fn sight(player: PlayerId, kinds: &'static [ObjectKind]) -> TechEffects {
     TechEffects::from_effects([(player, Effect::Sight { kinds, gu: 2.0 })])
 }
 
-/// How far east of its tile a Drone (SightRange 5, `factions/colonists/units/drone.md`) at (10, 10)
+/// How far east of its tile a Drone (SightRange 6, `factions/colonists/units/drone.md`) at (10, 10)
 /// gives `player` sight, in a vision updated once with `effects`.
 fn seen_east(player: PlayerId, owner: Option<PlayerId>, effects: &TechEffects) -> i32 {
     let map = Map::new(20, 20);
@@ -57,13 +57,13 @@ fn a_tile_on_the_boundary_is_seen() {
 }
 
 /// Research adds its grid units to the SightRange of the kinds it lists
-/// (`factions/gdo/structures/career_campus.md > Improved Communications`): a Drone sees 5 tiles east, 7 with 2
-/// GU for its kind, 5 when only another kind is listed.
+/// (`factions/gdo/structures/career_campus.md > Improved Communications`): a Drone sees 6 tiles east, 8 with 2
+/// GU for its kind, 6 when only another kind is listed.
 #[test]
 fn a_listed_kind_sees_farther() {
-    assert_eq!(seen_east(P1, Some(P1), &TechEffects::NONE), 5);
-    assert_eq!(seen_east(P1, Some(P1), &sight(P1, &[ObjectKind::Drone])), 7);
-    assert_eq!(seen_east(P1, Some(P1), &sight(P1, &[ObjectKind::Guard])), 5);
+    assert_eq!(seen_east(P1, Some(P1), &TechEffects::NONE), 6);
+    assert_eq!(seen_east(P1, Some(P1), &sight(P1, &[ObjectKind::Drone])), 8);
+    assert_eq!(seen_east(P1, Some(P1), &sight(P1, &[ObjectKind::Guard])), 6);
 }
 
 /// Research is its own player's (`core/tech_and_research.md > Research > Shared Rules`): another player's
@@ -71,7 +71,7 @@ fn a_listed_kind_sees_farther() {
 #[test]
 fn another_player_s_or_a_neutral_unit_s_sight_is_unchanged() {
     let effects = sight(P1, &[ObjectKind::Drone]);
-    assert_eq!(seen_east(P2, Some(P2), &effects), 5);
+    assert_eq!(seen_east(P2, Some(P2), &effects), 6);
     let neutral = engineer(1, None);
     assert_eq!(range(&neutral, &effects), range(&neutral, &TechEffects::NONE));
 }

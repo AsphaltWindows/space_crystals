@@ -17,13 +17,13 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
     faction: Some(Faction::Colonists),
     category: Category::Unit,
     // `> Placeholder stats`
-    footprint: Footprint::Silhouette { w: 32.0, h: 32.0 },
+    footprint: Footprint::diamond(36.0),
     selectable: true,
     destructible: true,
     groupable: true,
     sight_range: 7.0,
-    max_hp: Some(40.0),
-    max_shields: Some(20.0),
+    max_hp: Some(30.0),
+    max_shields: Some(10.0),
     armor: Armor { point: 0.0 },
     // `factions/colonists/units/observer.md`: Adaptive Spaceframes
     // (`factions/colonists/structures/structural_analyzer.md > Research`).
@@ -36,15 +36,15 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // `> Placeholder stats`: UnitBaseAttributes[HoverCraft].
         movement: MovementAttrs::Drag {
-            forward_acceleration: per_sec2(128.0),
-            omni_directional_acceleration: per_sec2(51.2),
-            drag_ratio: per_sec(1.6),
-            turn_rate: per_sec(240.0 * PI / 180.0),
+            forward_acceleration: per_sec2(345.6),
+            omni_directional_acceleration: per_sec2(115.2),
+            drag_ratio: per_sec(2.4),
+            turn_rate: per_sec(4.0 * PI),
         },
         turret: None,
         attack: None,
         beacon_capacity_cost: Some(1),
-        separation_radius: Some(40.0),
+        separation_radius: Some(44.0),
         ..UnitDef::NONE
     }),
     always_invisible: true,
@@ -75,13 +75,21 @@ mod tests {
     #[test]
     fn the_observer_follows_the_design() {
         let def = ObjectKind::Observer.def();
-        assert_eq!(def.silhouette(), Some(Vec2::new(32.0, 32.0)));
+        // A 36 su square turned 45° to the facing, a corner leading: 50.9 su along and across.
+        assert_eq!(def.footprint, Footprint::diamond(36.0));
+        assert!((def.silhouette().unwrap() - Vec2::splat(50.91)).abs().max_element() < 0.01);
+        assert!(def.silhouette_turns());
+        assert_eq!(def.area(), 36.0 * 36.0);
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(40.0), Some(20.0), Armor { point: 0.0 }, 7.0)
+            (Some(30.0), Some(10.0), Armor { point: 0.0 }, 7.0)
         );
         assert_eq!((def.always_invisible, def.detects_to_sight), (true, true));
         let unit = def.unit.as_ref().unwrap();
+        // The Drone's movement in the air: 192 su/s, a half-turn in 0.25 s.
+        assert_eq!(unit.movement, ObjectKind::Drone.def().unit.as_ref().unwrap().movement);
+        assert!((unit.movement.max_speed() - 6.0).abs() < 1e-5);
+        assert_eq!(unit.movement.turn_rate(), Some(PI / 8.0));
         assert_eq!(
             (
                 unit.base,
@@ -89,7 +97,7 @@ mod tests {
                 unit.beacon_capacity_cost,
                 unit.separation_radius
             ),
-            (UnitBase::HoverCraft, None, Some(1), Some(40.0))
+            (UnitBase::HoverCraft, None, Some(1), Some(44.0))
         );
         assert_eq!(
             (RECIPE.cost, RECIPE.essence, RECIPE.frames, RECIPE.requires),

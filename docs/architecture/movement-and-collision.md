@@ -31,7 +31,17 @@ The design is `docs/movement.md > 6` (binding), and the code is
   body's kinds change.
 - **Oriented Silhouettes** (`docs/movement.md > 3`; `docs/movement.md > 6.3`): a
   Silhouette that isn't square (`ObjectDef::silhouette_turns`: the Seeker, the Prayer-mobile, the Hand of Heaven)
-  lies along its unit's facing. `shape.rs` has the geometry: the separating-axis test for overlap and the sweep, the
+  lies along its unit's facing, and so does a square one turned 45° to it, corner first (`Footprint::Diamond`,
+  `ObjectDef::corner_first`: the Drone, the Observer, the Transporter; `factions/colonists/units/drone.md >
+  Silhouette`). The diamond is that square as a four-cornered outline, corners on the axes, each half the square's
+  diagonal from its centre rounded up to a 256th of a space unit (`Footprint::diamond_half`), so that its box adds to
+  tile coordinates without rounding and a box put touching an edge (a doorway's, a tile's) is clear of it. That box,
+  `Footprint::silhouette`, is the square's diagonal on a side, and spawn checks and destination fitting take it.
+  A diamond goes round a standing unit on the side it is on across its move, as a round body does, and takes its
+  contact step along any face it meets (`collide/contact.rs`; `space::Oriented::corner_first`). A DragMovement unit
+  has made a contact step to a point once, having moved, it is no nearer to it (`StepAside::is_done`): passing beside
+  the point with its momentum, it would circle it.
+  `shape.rs` has the geometry: the separating-axis test for overlap and the sweep, the
   gap from corner to edge, the bounding box for tile work (vision, the grids, footprints), and the shape itself
   against blocked tiles where that box isn't clear (`Shape::clear_on`, `Shape::tile_contact`). The movement step
   carries it as `space::Body::oriented`, and `space::overlaps` and `space::contact` take the box arithmetic for two

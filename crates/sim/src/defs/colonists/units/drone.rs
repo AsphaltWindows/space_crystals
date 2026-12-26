@@ -22,19 +22,20 @@ pub const BEACON_DEPLOYMENT: Recipe = Recipe {
 };
 
 /// `factions/colonists/units/drone.md`: the worker, unarmed. It moves by DragMovement (`movement::drag`): it thrusts up
-/// to the equilibrium of 12 space units/frame (`MovementAttrs::max_speed`), 6 on Rugged terrain, and brakes with its
-/// omni-directional thrust. It reaches about 65% of its top speed after 7 frames, close to all of it after 20.
+/// to the equilibrium of 192 space units a second (`MovementAttrs::max_speed`), 96 on Rugged terrain, and brakes with
+/// its omni-directional thrust. It passes 90% of its top speed in about 0.9 s, close to all of it after a second, and
+/// turns at 720° a second.
 pub(crate) const DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::Drone,
     name: "Drone",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    footprint: Footprint::diamond(36.0),
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 5.0,
-    max_hp: Some(20.0),
+    sight_range: 6.0,
+    max_hp: Some(30.0),
     max_shields: Some(10.0),
     armor: Armor { point: 0.0 },
     // `factions/colonists/units/drone.md`: Adaptive Plating (`factions/colonists/structures/structural_analyzer.md >
@@ -88,16 +89,20 @@ mod tests {
     use super::*;
     use crate::defs::MovementModel;
 
-    /// Unarmed, on the HoverVehicle base, with DragMovement attributes whose equilibrium is 8 space units per frame
-    /// (`movement::drag`).
+    /// Unarmed, on the HoverVehicle base, with DragMovement attributes whose equilibrium is 192 space units a second,
+    /// 6 a tick (`movement::drag`).
     #[test]
     fn the_drone_follows_the_design() {
         let def = ObjectKind::Drone.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)));
+        // A 36 su square turned 45° to the facing, a corner leading: 50.9 su along and across.
+        assert_eq!(def.footprint, Footprint::diamond(36.0));
+        assert!((def.silhouette().unwrap() - Vec2::splat(50.91)).abs().max_element() < 0.01);
+        assert!(def.silhouette_turns());
+        assert_eq!(def.area(), 36.0 * 36.0);
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(20.0), Some(10.0), Armor { point: 0.0 }, 5.0)
+            (Some(30.0), Some(10.0), Armor { point: 0.0 }, 6.0)
         );
         assert_eq!((def.destructible, def.groupable, def.selectable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();

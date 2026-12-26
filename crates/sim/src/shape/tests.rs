@@ -105,14 +105,14 @@ fn near(a: f32, b: f32) -> bool {
 }
 
 /// `systems/units.md > UnitCollision > Silhouette Rotation`: only a Silhouette that isn't square turns with the
-/// facing, its length along it. A square one (the Observer's, 32 su) is the same box whatever its facing, and a round
+/// facing, its length along it. A square one (the Hornet's, 48 su) is the same box whatever its facing, and a round
 /// one (the Peacekeeper's, `systems/units.md > Infantry by faction`) the same circle.
 #[test]
 fn only_a_silhouette_that_isnt_square_turns_with_the_facing() {
     let at = Vec2::new(500.0, 500.0);
-    let observer = Shape::silhouette(ObjectKind::Observer, at, 1.0);
-    assert_eq!(observer, Shape::rect(at, Vec2::splat(16.0)), "square: never turned");
-    assert!(!ObjectKind::Observer.def().silhouette_turns());
+    let hornet = Shape::silhouette(ObjectKind::Hornet, at, 1.0);
+    assert_eq!(hornet, Shape::rect(at, Vec2::splat(24.0)), "square: never turned");
+    assert!(!ObjectKind::Hornet.def().silhouette_turns());
     let pk = Shape::silhouette(ObjectKind::Peacekeeper, at, 1.0);
     assert_eq!(pk, Shape::circle(at, 13.5), "round: the same at every facing");
     assert!(!ObjectKind::Peacekeeper.def().silhouette_turns());

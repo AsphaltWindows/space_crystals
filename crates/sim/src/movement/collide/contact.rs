@@ -19,7 +19,8 @@
 //!   by a move well off that heading (towards a waypoint beside it), and a step along that face would carry the unit
 //!   forward or back by about its length, not aside: a vehicle would drive backwards unordered (`systems/units.md >
 //!   UnitCollision > Ground Collision`). It takes no contact step: its move ends at contact, its model turns it
-//!   towards its way, and a unit that cuts the turn is asked to make way.
+//!   towards its way, and a unit that cuts the turn is asked to make way. A diamond (a square that goes corner first,
+//!   `defs::ObjectDef::corner_first`) is as wide one way as the other, and takes its step along any face.
 //! - **Over several ticks** (`Mover::step_aside`, `mover::StepAside`): the step is to a coordinate fixed when it
 //!   begins, the unit's own width along the face from where it stands. Each tick the unit moves its speed towards it,
 //!   the last part exactly onto it, and nothing else: no step forward, no lane seeking, even if its way ahead comes
@@ -41,10 +42,11 @@
 //! - **At a blocker that stands, the near side**: the side of the blocker's middle the unit is on, `avoid_side` (Right
 //!   at first) dead in the middle. Between boxes it is measured along the face; at a round blocker or for a round
 //!   unit, across the unit's move, as along the tangent two circles' middles never differ (dead in the middle within
-//!   [`DEAD_CENTRE_SU`]). It is the rule made for the units with momentum, for the reason it gave: seen from the
-//!   blocker's middle the side never changes as the unit steps, where the lean turns back once the unit has stepped
-//!   past its line to the target. At a blocker that moves, the sides are chosen as before: the lean, `avoid_side`
-//!   head-on (Right first, like traffic), the pass behind.
+//!   [`DEAD_CENTRE_SU`]); at a diamond or for one, across the move too, as along the slanted face two diamonds meet on
+//!   the side would follow how far along it the unit came, and not where it passes. It is the rule made for the units
+//!   with momentum, for the reason it gave: seen from the blocker's middle the side never changes as the unit steps,
+//!   where the lean turns back once the unit has stepped past its line to the target. At a blocker that moves, the
+//!   sides are chosen by the lean, `avoid_side` head-on (Right first, like traffic), the pass behind.
 //! - **A new path ends it** (`Mover::follow`; a detour round a row, `Mover::go_round`), and so does a new leg or a
 //!   stop: the unit has another way to go.
 //!
@@ -126,11 +128,12 @@ impl World<'_> {
     /// - **The near side**, for a unit with momentum (`near_side`), and for every unit whose base takes the contact
     ///   step (`ContactStep::Sideways`), at a blocker that stands: it takes the side of the blocker's middle it is on,
     ///   the shorter way, whatever its lean, and `avoid_side` only decides when it is dead in the middle (at a round
-    ///   blocker or for a round unit, measured across its move `d`: module docs). Seen from that side it never changes:
-    ///   a step aside doesn't turn it back, as the lean does when the target is close behind the blocker (the target
-    ///   then lies back across the face, and the unit stepped to and fro for good). A unit that stops within the tick
-    ///   loses a few steps that way; one with momentum loses all its speed at each turn, and never got round. If that
-    ///   side is shut, it takes the other and keeps to it for `Movement::avoid_commit_ticks`, like a head-on unit.
+    ///   blocker or a diamond, or for a round unit or a diamond, measured across its move `d`: module docs). Seen from
+    ///   that side it never changes: a step aside doesn't turn it back, as the lean does when the target is close
+    ///   behind the blocker (the target then lies back across the face, and the unit stepped to and fro for good). A
+    ///   unit that stops within the tick loses a few steps that way; one with momentum loses all its speed at each
+    ///   turn, and never got round. If that side is shut, it takes the other and keeps to it for
+    ///   `Movement::avoid_commit_ticks`, like a head-on unit.
     #[expect(
         clippy::too_many_arguments,
         reason = "one unit's move, and how its model goes round a blocker"
@@ -154,8 +157,11 @@ impl World<'_> {
         if lean * lean >= 0.5 * d.length_squared() && self.clear(pos, glance, touched) {
             return Some((pos + glance, true));
         }
-        // A turned Silhouette's contact step is never along its heading (module docs).
-        let turned = self.body().oriented.filter(|_| self.contact == ContactStep::Sideways);
+        // A turned Silhouette's contact step is never along its heading, but a diamond's (module docs).
+        let turned = self
+            .body()
+            .oriented
+            .filter(|oriented| self.contact == ContactStep::Sideways && !oriented.corner_first);
         if turned.is_some_and(|oriented| face.along(oriented.axis).abs() > face.at(oriented.axis).abs()) {
             return None;
         }
@@ -169,9 +175,16 @@ impl World<'_> {
         if near_side && standing {
             // The side of the blocker's middle the unit is on, positive to its Right: along the face between boxes; at
             // a round blocker or for a round unit, across its move `d`, as along the face two circles' middles differ
-            // only by a rounding (both lie on the line square to it).
+            // only by a rounding (both lie on the line square to it); at a diamond or for one, across `d` too (module
+            // docs).
             let blocker = self.bodies[hit.index];
-            let right = if self.body().radius.is_some() || blocker.radius.is_some() {
+            let diamond =
+                |body: &crate::movement::space::Body| body.oriented.is_some_and(|oriented| oriented.corner_first);
+            let right = if self.body().radius.is_some()
+                || blocker.radius.is_some()
+                || diamond(self.body())
+                || diamond(&blocker)
+            {
                 let across = (pos - blocker.pos).dot(turned_90(d.normalize_or_zero(), Side::Right));
                 if across.abs() > DEAD_CENTRE_SU { across } else { 0.0 }
             } else {

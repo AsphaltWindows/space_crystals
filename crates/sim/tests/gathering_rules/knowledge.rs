@@ -18,14 +18,17 @@ enum Known {
     Plated,
 }
 
-/// Patch A (1) holds 8, node 2, Drone 3 south of A; patch F (4) on tile (9, 1). From where the Drone mines A, about
-/// (288, 274), F's centre lies 366 su off, inside its search radius (6 grid units, 384 su, centre to centre), and F's
-/// nearest corner 323 su off, out of its sight (5 grid units, 320 su, to the patch's edge: `core/vision.md > Visible >
-/// Objects seen by their edge`). With [`Known::Never`] a debug command places F in tick 1, else the map does. With
-/// [`Known::Plated`], player 2's plate 5 covers F. With [`Known::Remembered`] and [`Known::Plated`], a Drone of
-/// player 1's (the next id) stands beside F in tick 1 and is removed in tick 2.
+/// Patch A (1) holds 8, node 2, Drone 3 south of A; patch F (4) on tile (9, 1), up on level 1, east of a ramp on
+/// tile column 7. From where the Drone mines A, about (288, 282), F's centre lies 370 su off, inside its search radius
+/// (6 grid units, 384 su, centre to centre), and F's nearest corner 326 su off, out of its sight up to higher ground
+/// (5 grid units, 320 su, to the patch's edge: `core/vision.md > Visible > Objects seen by their edge`,
+/// `core/vision.md > ElevationModifier`). With [`Known::Never`] a debug command places F in tick 1, else the map
+/// does. With [`Known::Plated`], player 2's plate 5 covers F. With [`Known::Remembered`] and [`Known::Plated`], a
+/// Drone of player 1's (the next id) stands beside F in tick 1 and is removed in tick 2.
 fn field(known: Known) -> TestSim {
-    let mut scenario = flat(16, 10)
+    let tiles = vec![".".repeat(16); 10].join("\n");
+    let corners = vec![format!("{}{}", "0".repeat(8), "1".repeat(9)); 11].join("\n");
+    let mut scenario = ScenarioBuilder::new(&format!("{tiles}\n\n{corners}"))
         .spawn_with(patch_of(8), tile(4, 3))
         .spawn(NODE, Some(P1), tile(4, 6))
         .spawn(DRONE, Some(P1), centre(4, 5));

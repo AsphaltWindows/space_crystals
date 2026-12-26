@@ -125,13 +125,13 @@ const LEDGE: &str = "
 ";
 
 /// The firing position's keep-in-sight check (`core/vision.md > ElevationModifier`). A Gunner with Long Barrels
-/// (SightRange 7, Range 6: `factions/cults/units/gunner.md`, `factions/cults/structures/gunworks.md > Long Barrels`),
-/// a unit whose Range plus the 1 of the high ground is its SightRange, which the check needs, on level 1 attack-moves
-/// south-west, down off the ledge at x = 512, past an unarmed Drone (36 × 36 su) on level 0 diagonally ahead: from
-/// higher ground the Drone is within its SightRange (8 grid units from its centre) and out of its Range (7 from its
-/// centre). Its path comes to a firing position 8 su before it steps down to level 0, where the Drone is beyond its
-/// SightRange (7). The path keeps the Drone in sight up to the firing position, so the Gunner takes it at once, and
-/// fires from level 1. From each of 16 starts a space unit apart along the diagonal, so that the firing
+/// (SightRange 7, Range 6: `factions/cults/units/gunner.md`, `factions/cults/structures/gunworks.md > Long Barrels`), a
+/// unit whose Range plus the 1 of the high ground is its SightRange, which the check needs, on level 1 attack-moves
+/// south-west, down off the ledge at x = 512, past an unarmed Drone (a 36 su square turned 45°) on level 0 diagonally
+/// ahead: from higher ground the Drone is within its SightRange (8 grid units from its centre) and out of its Range (7
+/// from its centre). Its path comes to a firing position 8 su before it steps down to level 0, where the Drone is
+/// beyond its SightRange (7). The path keeps the Drone in sight up to the firing position, so the Gunner takes it at
+/// once, and fires from level 1. From each of 16 starts a space unit apart along the diagonal, so that the firing
 /// position falls anywhere between two of the points a walk in steps of a quarter tile would test.
 #[test]
 fn a_firing_position_just_before_a_step_down_to_lower_ground_is_found() {
@@ -143,7 +143,8 @@ fn a_firing_position_just_before_a_step_down_to_lower_ground_is_found() {
         let edge = sight - 24.0 + start as f32; // from the Gunner's centre to the Drone's edge
         let to_fire = edge - range; // along the diagonal to the firing position
         let at = v(512.0 + (to_fire + 8.0) / std::f32::consts::SQRT_2, 96.0);
-        let drone = at + v(-1.0, 1.0) * (edge / std::f32::consts::SQRT_2 + 18.0);
+        // The Drone's north-east side faces the Gunner, half its 36 su off its centre.
+        let drone = at + v(-1.0, 1.0) * ((edge + 18.0) / std::f32::consts::SQRT_2);
         let mut t = ScenarioBuilder::new(LEDGE)
             .faction(P1, sc_sim::Faction::Cults)
             .spawn(ObjectKind::Gunner, Some(P1), SpawnAt::Point(at)) // 1

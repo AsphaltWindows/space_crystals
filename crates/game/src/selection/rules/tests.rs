@@ -22,6 +22,7 @@ fn in_row(n: u32, kind: ObjectKind, relation: Relation) -> Selectable {
         relation,
         drawn: at(n),
         rect: Rect::from_center_half_size(at(n), Vec2::splat(12.0)),
+        silhouette: None,
         depth: at(n).y,
     }
 }

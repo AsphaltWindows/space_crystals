@@ -37,7 +37,7 @@ fn portal_game(drones: usize, crystals: u32) -> App {
         .spawn(ObjectKind::RoboPortal, Some(P1), SpawnAt::Tile(TilePos::new(16, 12)))
         .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)));
     for i in 0..drones {
-        let at = Vec2::new(100.0 + 40.0 * i as f32, 2900.0);
+        let at = Vec2::new(100.0 + 52.0 * i as f32, 2900.0);
         builder = builder.spawn(ObjectKind::Drone, Some(P1), SpawnAt::Point(at));
     }
     let mut app = game_of(builder.build());

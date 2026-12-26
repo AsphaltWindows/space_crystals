@@ -1,7 +1,7 @@
 //! Unit tests of the box geometry, the spatial grid and the collision exceptions of [`blocks`].
 
 use super::*;
-use crate::defs::ObjectKind;
+use crate::defs::{Footprint, ObjectKind};
 use crate::ids::ObjectId;
 
 const REACH: Vec2 = Vec2::splat(24.0);
@@ -318,4 +318,53 @@ fn a_bike_sweeps_a_rectangle_and_a_circle_with_its_slanted_side() {
     let hit = contact(&bike, bike.pos, v(200.0, 0.0), &peacekeeper).expect("it meets the Peacekeeper");
     let ahead = 13.5 * 145.0_f32.sqrt() - 132.0;
     assert!((hit.t - (200.0 - ahead) / 200.0).abs() < 1e-4, "{hit:?}");
+}
+
+/// `factions/colonists/units/drone.md > Silhouette`: a Drone meets a wall with its diamond, not the box around it.
+/// Facing east, its corners 25.46 su from its centre along the axes, it stands 20 su west and 20 south of a Mountain
+/// tile's corner: the box around its diamond covers that corner, the diamond doesn't (`|x| + |y| = 40` there), so it
+/// is on free tiles, as invariant I2 reads them, and its sweep there from 64 su west is clear. Sent on east, its
+/// diamond's side meets the corner where it is 25.46 − 20 su ahead of its centre, 20 su on from where the box would
+/// have.
+#[test]
+fn a_drone_meets_a_wall_with_its_diamond_not_the_box_around_it() {
+    // The Mountain tile (6, 1): x 384 to 448, y 64 to 128, its south-west corner (384, 128).
+    let mut rows = vec![".".repeat(12); 6];
+    rows[1].replace_range(6..7, "M");
+    let map = crate::map::Map::from_ascii(&rows.join("\n")).unwrap();
+    let grid = crate::nav::NavGrid::build(
+        &map,
+        crate::nav::NavClass::Ground,
+        1,
+        &[],
+        crate::nav::NavRules::default(),
+    );
+    let at = v(364.0, 148.0);
+    let drone = unit(1, ObjectKind::Drone, at, 0.0);
+    let corner = Footprint::diamond_half(36.0);
+    assert_eq!(drone.half, Vec2::splat(corner), "the box around its diamond");
+    let wall = Shape::tiles(crate::nav::TileRect::new(crate::units::TilePos::new(6, 1), 1, 1));
+    assert!(
+        Shape::rect(at, drone.half).overlaps(&wall),
+        "the box around it covers the corner"
+    );
+    assert!(
+        super::super::collide::on_free_tiles(&grid, &drone, at),
+        "its diamond is clear"
+    );
+    assert!(
+        !super::super::collide::on_free_tiles(&grid, &boxed(&drone), at),
+        "the box isn't"
+    );
+    let from = v(300.0, 148.0);
+    let shape = drone.shape_at(from);
+    assert_eq!(shape.tile_contact(at - from, &grid), None, "clear on its way");
+    assert!(
+        !crate::nav::los(&grid, drone.half, from, at),
+        "the box would meet the tile"
+    );
+    let met = shape
+        .tile_contact(v(120.0, 0.0), &grid)
+        .expect("it meets the corner going on");
+    assert!((from.x + 120.0 * met - (384.0 - (corner - 20.0))).abs() < 1e-3, "{met}");
 }

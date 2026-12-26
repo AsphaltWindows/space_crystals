@@ -35,6 +35,14 @@ fn ring() -> Vec<Vec2> {
     spots
 }
 
+/// Where [`ringed`]'s first Drone stops, half out: its leading corner between the two Peacekeepers in front of the
+/// middle of the east side ([`east_of_the_middle`], 14.5 su north and south of its way), its slanted sides on their
+/// circles, its centre just past the east side.
+fn half_out() -> Vec2 {
+    let half = sc_sim::Footprint::diamond_half(36.0);
+    Vec2::new(1055.5 + 14.5 - half - 13.5 * core::f32::consts::SQRT_2, 512.0)
+}
+
 /// The Peacekeepers of the ring right in front of the middle of the east side: they stop a Drone walking east.
 fn east_of_the_middle() -> [ObjectId; 2] {
     let spots = ring();
@@ -62,9 +70,9 @@ fn ringed(n: usize) -> TestSim {
 
 /// Portal surrounded by units: the first unit stops half out; the next reaches 100% and waits; it appears after the
 /// first moves away. The first Drone, rallied east, finds no free way out and leaves along the rally's direction all
-/// the same: it stops against the ring with its centre on the east side, its order failing in time, and stays there, in
-/// the doorway. The second is finished at tick 640 and waits. Two Peacekeepers taken away: the first walks on out, and
-/// the second appears at once. It asks the first aside (`systems/units.md > UnitCollision > Ground Collision`,
+/// the same: it stops against the ring, its centre just past the east side, its order failing in time, and stays there,
+/// in the doorway. The second is finished at tick 640 and waits. Two Peacekeepers taken away: the first walks on out,
+/// and the second appears at once. It asks the first aside (`systems/units.md > UnitCollision > Ground Collision`,
 /// Friendly yielding): in the 48 su gap the two left, the first's sidestep north-east runs into the Peacekeeper at
 /// (1054, 474) and slides east along its box (`UnitCollision > Collision Response`), 25.46 su, to the gap's mouth;
 /// asked again, it steps north-east, clear of the ring, and the second comes out through the gap.
@@ -75,11 +83,12 @@ fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
     assert_eq!(exits.len(), 1);
     let first = exits[0].unit;
     assert_eq!(exits[0].heading, (EAST - ROBO).normalize());
-    assert_eq!(
-        (t.pos(first.0), exit_of(t.sim(), first)),
-        (Vec2::new(1024.0, 512.0), Some(PORTAL)),
-        "half out"
+    assert!(
+        t.pos(first.0).distance(half_out()) < 1e-3,
+        "half out: {}",
+        t.pos(first.0)
     );
+    assert_eq!(exit_of(t.sim(), first), Some(PORTAL));
     let failed = t
         .events()
         .iter()
@@ -133,10 +142,8 @@ fn a_destroyed_portal_refunds_the_unit_waiting_at_100_percent() {
     assert_eq!(refunds, 2);
     let first = exits[0].unit;
     let mover = t.sim().object(first).unwrap().mover.as_ref().unwrap();
-    assert_eq!(
-        (t.pos(first.0), mover.exit, mover.exit_heading),
-        (Vec2::new(1024.0, 512.0), None, None)
-    );
+    assert!(t.pos(first.0).distance(half_out()) < 1e-3, "{}", t.pos(first.0));
+    assert_eq!((mover.exit, mover.exit_heading), (None, None));
     assert_eq!(dangling_references(t.sim()), []);
     // Where the portal stood is open ground now.
     t.order_at(681, P1, &[first], OrderKind::Move(Target::Point(ROBO)), false);
@@ -189,7 +196,7 @@ fn a_unit_in_an_energy_doorway_that_overlaps_another_unit_breaks_i1() {
     let mut t = ringed(1);
     let exits = run_exits(&mut t, 660);
     let (first, before) = (exits[0].unit, t.sim().clone());
-    assert_eq!(t.pos(first.0), Vec2::new(1024.0, 512.0));
+    assert!(t.pos(first.0).distance(half_out()) < 1e-3, "{}", t.pos(first.0));
     // Put where it stands, it breaks nothing.
     let stands = edited(&before, first, t.pos(first.0), t.pos(first.0), None);
     assert!(!breaks_i1_or_i2(&before, &stands, &teleport(first, t.pos(first.0))));

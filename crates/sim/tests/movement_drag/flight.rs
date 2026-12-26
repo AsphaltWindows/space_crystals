@@ -168,7 +168,7 @@ fn a_drone_comes_to_rest_within_reach_of_its_patch_and_its_node() {
             _ => None,
         }
     };
-    // The patch's south edge and the node's north edge: the Drone's box is between them.
+    // The patch's south edge and the node's north edge: the Drone, a corner leading, is between them.
     let (patch_edge, node_edge) = (3.0 * 64.0 + HALF, 5.0 * 64.0 - HALF);
     let (mut mined, mut unloaded) = (0, 0);
     // Whether it has set off on the leg it is on: a leg begins with the last of the braking of the one before,

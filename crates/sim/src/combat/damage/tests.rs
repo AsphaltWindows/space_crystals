@@ -108,7 +108,7 @@ fn target(kind: crate::defs::ObjectKind, shields: f32) -> Object {
 
 /// The hits of a tick are resolved as they are applied, in their order, so the second of two
 /// hits meets the Shields the first left: two hits of 10 on a Drone's 10 Shields cost it its Shields, then 10 of
-/// its 20 HP, where resolving both at the shots would have taken nothing but Shields. A third, of 10 more,
+/// its 30 HP, where resolving both at the shots would have taken nothing but Shields. A third, of 20 more,
 /// destroys it, and each hit says what it took.
 #[test]
 fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
@@ -125,7 +125,7 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
         []
     );
     let drone = &objects[&ObjectId(2)];
-    assert_eq!((drone.shields, drone.hp), (Some(0.0), Some(10.0)));
+    assert_eq!((drone.shields, drone.hp), (Some(0.0), Some(20.0)));
     let took = |events: &[SimEvent]| -> Vec<(f32, f32)> {
         events
             .iter()
@@ -142,13 +142,13 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     assert_eq!(
         apply(
             &mut objects,
-            &[hit(10.0, 0.0)],
+            &[hit(20.0, 0.0)],
             &crate::vision::Vision::new(&crate::map::Map::new(1, 1), []),
             &mut events
         ),
         [ObjectId(2)]
     );
-    assert_eq!(took(&events), [(0.0, 10.0)]);
+    assert_eq!(took(&events), [(0.0, 20.0)]);
     assert!(matches!(events[1], SimEvent::Died { id: ObjectId(2), .. }));
 }
 

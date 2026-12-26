@@ -127,10 +127,10 @@ fn a_drone_stopped_while_overlapping_its_site_deploys_from_there() {
         .spawn(EgressNode, Some(P1), tile(1, 1))
         .spawn(Drone, Some(P1), SpawnAt::Point(start))
         .spawn(EgressNode, Some(P2), tile(1, 8));
-    for x in [918.5, 946.5, 974.5, 1002.5] {
+    for x in [926.0, 954.0, 982.0, 1010.0] {
         builder = builder.spawn(Peacekeeper, Some(P2), SpawnAt::Point(Vec2::new(x, 626.5)));
     }
-    for y in [662.5, 690.5, 718.5, 746.5] {
+    for y in [670.0, 698.0, 726.0, 754.0] {
         builder = builder.spawn(Peacekeeper, Some(P2), SpawnAt::Point(Vec2::new(882.5, y)));
     }
     let mut t = builder.start();

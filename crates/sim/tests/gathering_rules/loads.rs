@@ -116,7 +116,8 @@ fn a_mixed_group_s_drop_off_goes_to_its_loaded_drones_only() {
     gather(&mut t, 1, P1, &[3], 1);
     let loaded = run_to(&mut t, 200, "Drone 3 carries a load", |t| load(t, 3) == LOAD);
     t.order_at(loaded + 1, P1, &[id(3)], move_to(600.0, 100.0), false);
-    run_to(&mut t, 200, "it stands with its load", |t| order(t, 3).is_none());
+    // Its Move may end with a few circles of its point, a couple of space units across, as its DragMovement brakes.
+    run_to(&mut t, 400, "it stands with its load", |t| order(t, 3).is_none());
     let empty = order_of(P1, &[4], OrderKind::DropOff(id(2)));
     assert_eq!(t.sim().validate(&empty), Err(Reject::NothingToDeliver));
     let mixed = order_of(P1, &[3, 4], OrderKind::DropOff(id(2)));

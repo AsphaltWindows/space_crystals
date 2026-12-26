@@ -25,7 +25,7 @@
 //!   [`DEPLOYMENT_FRAMES`], its first in this tick (`docs/architecture/economy.md > Economy > Recipe timing`).
 //!   Otherwise the order fails: the Drone stands, its next queued order starts in the next tick, if it has one, and
 //!   `SimEvent::DeployFailed` says why.
-//! - **The transformation** is the Warp In's (`crate::transform`): its HP interpolates from the Drone's 20 to the
+//! - **The transformation** is the Warp In's (`crate::transform`): its HP interpolates from the Drone's 30 to the
 //!   Beacon's 120, damage staying taken, and it completes one way
 //!   (`factions/colonists/economy.md > Completion`). Its only command is Cancel Deployment,
 //!   `ConstructionCommand::CancelTransform`, which turns it back into the Drone at the footprint's
@@ -113,18 +113,19 @@ mod tests {
         assert_eq!(site.center(), Vec2::new(4.0, 6.0) * SU_PER_GU);
     }
 
-    /// A Drone (36 × 36 space units) overlaps the footprint while its box covers some of a tile,
-    /// strictly: touching an edge isn't overlapping.
+    /// A Drone (a 36 su square turned 45°, in a box about 51 su across) overlaps the footprint while its box covers
+    /// some of a tile, strictly: touching an edge isn't overlapping.
     #[test]
     fn on_site_is_a_strict_overlap_of_the_box() {
         let site = site(TilePos::new(2, 2));
         let (lo, hi) = (2.0 * SU_PER_GU, 4.0 * SU_PER_GU);
+        let half = ObjectKind::Drone.def().half_extents().unwrap().x;
         let drone = |x: f32, y: f32| on_site(ObjectKind::Drone, Vec2::new(x, y), &site);
         assert!(drone(site.center().x, site.center().y));
-        assert!(drone(lo - 17.5, site.center().y), "half a space unit in");
-        assert!(!drone(lo - 18.0, site.center().y), "touching the west edge");
-        assert!(!drone(hi + 18.0, hi + 18.0), "touching the south-east corner");
-        assert!(drone(hi + 17.0, hi + 17.0));
+        assert!(drone(lo - half + 0.5, site.center().y), "half a space unit in");
+        assert!(!drone(lo - half, site.center().y), "touching the west edge");
+        assert!(!drone(hi + half, hi + half), "touching the south-east corner");
+        assert!(drone(hi + half - 1.0, hi + half - 1.0));
         assert!(
             !on_site(ObjectKind::Beacon, site.center(), &site),
             "a structure has no box"

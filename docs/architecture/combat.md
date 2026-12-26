@@ -161,8 +161,9 @@ ticks spent in it. Hashed and serialized like all state.
   sight keep the nearest point (`Shape::range_to`, from a centre to a shape; `Shape::distance_to` to a point).
   `Shape::of(object)` is a unit's Silhouette or a tile-based object's footprint; `Shape::gap` measures between two
   shapes (Proximity). A Silhouette that isn't square turns with its unit's facing
-  (`Shape::silhouette` takes the facing; `ObjectDef::silhouette_turns`), and the gap is then the least distance from a
-  corner of one shape to the other; square ones stay axis-aligned, and round ones (the infantry's,
+  (`Shape::silhouette` takes the facing; `ObjectDef::silhouette_turns`), as does a square one flown corner first (a
+  diamond, `ObjectDef::corner_first`), and the gap is then the least distance from a corner of one shape to the
+  other; other square ones stay axis-aligned, and round ones (the infantry's,
   `systems/units.md > Unit > Silhouette`) are circles whatever the facing (`Shape::circle`, `Shape::round`). Range and
   proximity changed in `shape.rs` alone.
   `combat::reaches(attrs, attacker shape, elevation, target shape, elevation)` is the one range check: within Range and

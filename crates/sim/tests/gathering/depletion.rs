@@ -55,10 +55,11 @@ fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
 /// The Drone on its way back to the patch walks on to where it was before it looks round.
 #[test]
 fn with_no_patch_left_a_drone_delivers_its_load_and_idles() {
-    // Patch 1 holds 16, node 2, Drone 3 mines first (south), Drone 4 waits (north).
+    // Patch 1 holds 16, node 2 three grid units south of it, so that a round trip outlasts a mining, Drone 3 mines
+    // first (south), Drone 4 waits (north).
     let mut t = flat(16, 10)
         .spawn_with(patch_of(16), tile(5, 2))
-        .spawn(NODE, Some(P1), tile(5, 5))
+        .spawn(NODE, Some(P1), tile(5, 6))
         .spawn(DRONE, Some(P1), centre(5, 4))
         .spawn(DRONE, Some(P1), centre(5, 0))
         .start();

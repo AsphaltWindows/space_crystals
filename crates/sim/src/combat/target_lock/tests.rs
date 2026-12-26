@@ -183,8 +183,8 @@ fn the_lock_breaks_when_the_target_leaves_lock_range() {
 /// (`crate::vision::detection`). The target still stands where it stood, within LockRange.
 #[test]
 fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
-    // The Rocketman's radius and half the Observer's Silhouette, 13.5 and 16 su, and the gap.
-    let east = 13.5 + 16.0 + gu(6.75);
+    // The Rocketman's radius, half the Observer's diagonal (its 36 su square turned 45°), and the gap.
+    let east = 13.5 + crate::defs::Footprint::diamond_half(36.0) + gu(6.75);
     let mut t = ScenarioBuilder::new(&open())
         .spawn(ObjectKind::Rocketman, Some(P1), SpawnAt::Point(AT))
         .spawn(
@@ -196,9 +196,10 @@ fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
         .start();
     t.without_auto_targeting();
     order_lock(&mut t, 2, TARGET);
-    t.run_until(2 + LOCK_ON + 40);
+    // Locked, and blinded before its first missile is away: one would kill the Observer (30 HP, 10 Shields).
+    t.run_until(2 + LOCK_ON);
     assert!(lock(&t).is_some_and(|lock| lock.locked));
-    let blinded = 2 + LOCK_ON + 42;
+    let blinded = 2 + LOCK_ON + 2;
     t.debug_at(blinded, DebugCommand::Remove { id: SPOTTER });
     let seen = |t: &TestSim| t.sim().target_view(P1, TARGET) == TargetView::Visible;
     loop {

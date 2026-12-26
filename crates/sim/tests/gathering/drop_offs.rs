@@ -81,8 +81,10 @@ fn a_drop_off_order_delivers_the_load_and_the_drone_idles_at_the_node() {
     // It stays at the node: it doesn't go back to its patch.
     t.run(200);
     assert_eq!((order(&t, 4), deliveries(&t).len()), (None, 1));
-    let (at, node) = (object(&t, 4).pos, object(&t, 3).pos);
-    assert!(at.distance(node) < 96.0, "beside node 3: {at:?}, the node at {node:?}");
+    let (drone, node) = (object(&t, 4), object(&t, 3));
+    let footprint = sc_sim::Shape::footprint(node.placement.as_ref().expect("a structure"));
+    let gap = sc_sim::Shape::of(drone).gap(&footprint);
+    assert!(gap < 8.0, "beside node 3: {} su from it, at {:?}", gap, drone.pos);
 }
 
 /// `factions/colonists/units/drone.md > Assigned Drop-off > Drop-off gone`: a Drone whose Egress

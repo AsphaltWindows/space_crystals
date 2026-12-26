@@ -83,8 +83,8 @@ impl Field {
             // Beside the node, west and east in turn: three rows of four on each side.
             let (side, place) = (if i % 2 == 0 { -1.0 } else { 1.0 }, i / 2);
             let at = Vec2::new(
-                512.0 + side * (92.0 + 44.0 * (place / 3) as f32),
-                402.0 + 44.0 * (place % 3) as f32,
+                512.0 + side * (92.0 + 56.0 * (place / 3) as f32),
+                402.0 + 56.0 * (place % 3) as f32,
             );
             scenario = scenario.spawn(ObjectKind::Drone, Some(P1), SpawnAt::Point(at));
         }

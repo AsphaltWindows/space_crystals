@@ -6,7 +6,7 @@
 //! stands (`systems/controls/command_behaviors.md > HoldingPosition`), which is the range check alone.
 
 use sc_sim::combat;
-use sc_sim::defs::{AttackType, Domain, Footprint, FullyConnectedSubtype, TargetDomain};
+use sc_sim::defs::{AttackType, Domain, FullyConnectedSubtype, TargetDomain};
 use sc_sim::elevation::Elevation;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEvent, Tech, Tick, Vec2, gu};
@@ -202,11 +202,15 @@ fn opens_fire(attacker: ObjectKind, techs: &[Tech], target: ObjectKind, reach: f
             builder = builder.faction(player, faction);
         }
     }
-    let Footprint::Silhouette { w, .. } = target.def().footprint else {
-        panic!("{target:?} is a unit");
-    };
+    // Half its box's width: an unturned Silhouette's west side, or a turned square's west corner at facing east, less
+    // a thousandth of a space unit for that corner's rounding.
+    let half = target
+        .def()
+        .half_extents()
+        .unwrap_or_else(|| panic!("{target:?} is a unit"))
+        .x;
     let at = Vec2::new(96.0, 96.0);
-    let target_at = at + Vec2::new(reach + w / 2.0, 0.0);
+    let target_at = at + Vec2::new(reach + half - 1e-3, 0.0);
     let mut t = builder.start();
     for &tech in techs {
         t.grant_at(1, P1, tech);

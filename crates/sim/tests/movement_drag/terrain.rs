@@ -1,6 +1,8 @@
 //! The Drone and the ground: Rugged terrain at half speed, a wall met at speed that takes
 //! all its velocity, and a wall it only touches, which is no obstacle to a move along it.
 
+use sc_sim::Shape;
+
 use super::*;
 
 /// Rugged: a Drone crosses a Rugged patch at roughly half speed and speeds back up on leaving it. Its path leads
@@ -78,14 +80,16 @@ fn a_drone_that_meets_a_wall_at_speed_loses_all_its_velocity() {
         .start();
     let goal = centre(14, 1);
     move_to(&mut t, 1, goal);
-    // The east wall begins at x = 15 × 64: the Drone's centre rests 18 su before it.
-    let against = 15.0 * 64.0 - HALF;
+    // The east wall begins at x = 15 × 64: the Drone's diamond, turned as it lies, goes up to it.
+    let wall = 15.0 * 64.0;
+    let east = |t: &TestSim| Shape::of(t.sim().object(ObjectId(1)).unwrap()).bounds().1.x;
     let (mut came_at, mut after) = (Vec2::ZERO, Vec::new());
     while t.status(1) != MoveStatus::Arrived {
         let before = t.mover(1).momentum;
         let d = step(&mut t);
-        assert!(t.pos(1).x <= against, "tick {}: in the wall", t.sim().tick());
-        if came_at == Vec2::ZERO && t.pos(1).x == against {
+        assert!(east(&t) <= wall + 1e-3, "tick {}: in the wall", t.sim().tick());
+        // Contact keeps a hundredth of a space unit's skin.
+        if came_at == Vec2::ZERO && (east(&t) - wall).abs() < 0.02 {
             // The tick it met the wall: it went as far as the wall, and has no velocity left.
             came_at = before;
             assert!(
@@ -98,17 +102,18 @@ fn a_drone_that_meets_a_wall_at_speed_loses_all_its_velocity() {
         }
         assert!(t.sim().tick() < 800, "{}", t.ascii(None));
     }
-    // Measured: 2.4 su a tick east and 1.4 north (the Drone brakes and turns hard).
+    // Measured: 5.2 su a tick east and 0.4 north (the Drone turns as it meets the wall).
     assert!(
         came_at.x > 2.0 && came_at.y < 0.0,
         "it came at speed, turning north: {came_at}"
     );
-    // From rest: the un-sticking creep in the first tick (a unit's acceleration as a frame of 16 a second has it, so as
-    // fast a second at any rate), however fast it was going north already, and faster every tick.
+    // From rest: the un-sticking creep north in the first tick (a unit's acceleration as a frame of 16 a second has
+    // it, so as fast a second at any rate), however fast it was going north already, its diamond pushed off the wall
+    // as it turns north; from its third step on, faster north every tick.
     let creep = THRUST * sc_sim::units::TICKS_PER_SECOND as f32 / 16.0;
-    assert!(after[0].length() <= creep + 1e-3, "{:?}", &after[..4]);
+    assert!(after[0].y.abs() <= creep + 1e-3, "{:?}", &after[..4]);
     assert!(
-        after[..20].windows(2).all(|pair| pair[1].y < pair[0].y),
+        after[2..20].windows(2).all(|pair| pair[1].y < pair[0].y),
         "{:?}",
         &after[..20]
     );

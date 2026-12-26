@@ -452,6 +452,10 @@ pub enum Footprint {
         radius: f32,
         outline: [Vec2; ROUNDED_TRAPEZOID_VERTICES],
     },
+    /// Units: a square Silhouette `side` space units across, turned 45° to its unit's facing so that a corner leads
+    /// (`systems/units.md > Unit > Silhouette`): `side × √2` along its facing and across it. `outline` is its corners
+    /// in its own frame, counter-clockwise: build it with [`Footprint::diamond`]. It turns with its unit's facing.
+    Diamond { side: f32, outline: [Vec2; 4] },
 }
 
 /// How many vertices a rounded rectangle's polygon has ([`Footprint::rounded_rect`]): one every 15° round each of its
@@ -481,6 +485,29 @@ const QUARTER_CIRCLE: [f32; 7] = [
 ];
 
 impl Footprint {
+    /// The square Silhouette `side` across turned 45°, a corner leading ([`Footprint::Diamond`]): its corners from
+    /// the leading one, counter-clockwise, each [`Footprint::diamond_half`] from its centre.
+    pub const fn diamond(side: f32) -> Self {
+        let r = Self::diamond_half(side);
+        Self::Diamond {
+            side,
+            outline: [
+                Vec2::new(r, 0.0),
+                Vec2::new(0.0, r),
+                Vec2::new(-r, 0.0),
+                Vec2::new(0.0, -r),
+            ],
+        }
+    }
+
+    /// How far the corners of a square `side` across, turned 45° ([`Footprint::diamond`]), are from its centre: half
+    /// its diagonal, rounded up to a 256th of a space unit. The box round the diamond, that far each way, then adds to
+    /// and from tile coordinates without rounding, so that a box put touching an edge (a doorway's, a tile's) is clear
+    /// of it and not a rounding inside; the diamond is larger by a thousandth of a space unit or two.
+    pub const fn diamond_half(side: f32) -> f32 {
+        (side * core::f32::consts::FRAC_1_SQRT_2 * 256.0).ceil() / 256.0
+    }
+
     /// The trapezoid Silhouette `length` long, `front` wide at its front end and `rear` at its rear
     /// ([`Footprint::Trapezoid`]): its corners from its rear right, counter-clockwise, half its length each way along
     /// its facing.
@@ -788,7 +815,8 @@ pub enum Refill {
 impl ObjectDef {
     /// A unit's Silhouette, space units (`systems/units.md > Unit > Silhouette`): for a trapezoid (its corners rounded
     /// or not) or a near-ellipse, the box around it, its length by its greatest width; for a round one, the square
-    /// around it. `None` for tile-based types.
+    /// around it; for a turned square, the box around it going straight, its diagonal both ways. `None` for
+    /// tile-based types.
     pub fn silhouette(&self) -> Option<Vec2> {
         match self.footprint {
             Footprint::Silhouette { w, h } => Some(Vec2::new(w, h)),
@@ -802,7 +830,18 @@ impl ObjectDef {
             Footprint::Oval { length, width, .. } | Footprint::RoundedRect { length, width, .. } => {
                 Some(Vec2::new(length, width))
             }
+            Footprint::Diamond { outline, .. } => Some(Vec2::splat(2.0 * outline[0].x)),
             Footprint::Tiles { .. } => None,
+        }
+    }
+
+    /// Its Silhouette's longer side, space units: [`ObjectDef::silhouette`]'s, but a turned square's own side, not the
+    /// box around it (`systems/units.md > Air Collision > SeparationRadius` counts from it). `None` for tile-based
+    /// types.
+    pub fn longer_side(&self) -> Option<f32> {
+        match self.footprint {
+            Footprint::Diamond { side, .. } => Some(side),
+            _ => self.silhouette().map(|silhouette| silhouette.max_element()),
         }
     }
 
@@ -815,31 +854,35 @@ impl ObjectDef {
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }
-            | Footprint::RoundedTrapezoid { .. } => None,
+            | Footprint::RoundedTrapezoid { .. }
+            | Footprint::Diamond { .. } => None,
         }
     }
 
     /// A polygon Silhouette's vertices in its own frame (`x` along its unit's facing), counter-clockwise: a
-    /// trapezoid's (its corners rounded or not), a near-ellipse's or a rounded rectangle's. `None` for a rectangle, a
-    /// circle and tile-based types.
+    /// trapezoid's (its corners rounded or not), a near-ellipse's, a rounded rectangle's or a turned square's. `None`
+    /// for a rectangle, a circle and tile-based types.
     pub fn outline(&self) -> Option<&[Vec2]> {
         match &self.footprint {
             Footprint::Trapezoid { outline, .. } => Some(outline),
             Footprint::Oval { outline, .. } => Some(outline),
             Footprint::RoundedRect { outline, .. } => Some(outline),
             Footprint::RoundedTrapezoid { outline, .. } => Some(outline),
+            Footprint::Diamond { outline, .. } => Some(outline),
             Footprint::Tiles { .. } | Footprint::Silhouette { .. } | Footprint::Round { .. } => None,
         }
     }
 
     /// Its area, su², from which its FullArmor follows (`systems/units.md > FullArmor`, `crate::combat::full_armor`):
     /// its whole tiles, a rectangle's sides, a circle's `π r²`, a near-ellipse's exact area (`π` × half its length ×
-    /// half its width, not its polygon's), a trapezoid's length by its mean width, and a rounded rectangle's or a
-    /// rounded trapezoid's polygon by its vertices (the shoelace formula, as `shape::Shape::area`).
+    /// half its width, not its polygon's), a trapezoid's length by its mean width, a turned square's side squared, and
+    /// a rounded rectangle's or a rounded trapezoid's polygon by its vertices (the shoelace formula, as
+    /// `shape::Shape::area`).
     pub fn area(&self) -> f32 {
         match self.footprint {
             Footprint::Tiles { w, h } => (w * h) as f32 * (crate::units::SU_PER_GU * crate::units::SU_PER_GU),
             Footprint::Silhouette { w, h } => w * h,
+            Footprint::Diamond { side, .. } => side * side,
             Footprint::Round { diameter } => crate::math::PI * (diameter / 2.0) * (diameter / 2.0),
             Footprint::Oval { length, width, .. } => crate::math::PI * (length / 2.0) * (width / 2.0),
             Footprint::Trapezoid {
@@ -861,17 +904,24 @@ impl ObjectDef {
     }
 
     /// Whether its Silhouette turns with its unit's facing (`systems/units.md > UnitCollision > Silhouette Rotation`):
-    /// a Silhouette that isn't square, its length along the facing, and a trapezoid or a near-ellipse. A square one
-    /// stays axis-aligned (`docs/movement.md` gap G6), and a round one is the same at every facing.
+    /// a Silhouette that isn't square, its length along the facing, a trapezoid, a near-ellipse and a turned square. A
+    /// square one stays axis-aligned (`docs/movement.md` gap G6), and a round one is the same at every facing.
     pub fn silhouette_turns(&self) -> bool {
         match self.footprint {
             Footprint::Silhouette { w, h } => w != h,
             Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }
-            | Footprint::RoundedTrapezoid { .. } => true,
+            | Footprint::RoundedTrapezoid { .. }
+            | Footprint::Diamond { .. } => true,
             Footprint::Tiles { .. } | Footprint::Round { .. } => false,
         }
+    }
+
+    /// Whether its Silhouette is a square turned 45° to its facing, a corner leading ([`Footprint::Diamond`]): the
+    /// box around it is twice its area, so the client draws and picks the diamond itself.
+    pub fn corner_first(&self) -> bool {
+        matches!(self.footprint, Footprint::Diamond { .. })
     }
 
     /// A tile-based type's size in the default orientation, `(w, h)` tiles; `None` for units.
@@ -883,7 +933,8 @@ impl ObjectDef {
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }
-            | Footprint::RoundedTrapezoid { .. } => None,
+            | Footprint::RoundedTrapezoid { .. }
+            | Footprint::Diamond { .. } => None,
         }
     }
 }

@@ -42,7 +42,7 @@ fn a_gathering_game_replays_and_round_trips() {
         scenario = scenario.spawn(
             DRONE,
             Some(P1),
-            SpawnAt::Point(Vec2::new(250.0 + 44.0 * i as f32, 290.0)),
+            SpawnAt::Point(Vec2::new(250.0 + 52.0 * i as f32, 290.0)),
         );
     }
     let mut t = scenario.spawn(DRONE, Some(P2), centre(1, 4)).start();

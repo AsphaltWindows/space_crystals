@@ -129,7 +129,7 @@ fn an_own_worker_shows_what_it_carries_and_where_it_delivers() {
         .spawn(ObjectKind::Drone, Some(P1), SpawnAt::Point(Vec2::new(544.0, 160.0)))
         .start();
     let idle = panel(t.sim(), P1, 2);
-    assert_eq!(idle.body, ["Player 1", "HP 20 / 20", "Shields 10 / 10"]);
+    assert_eq!(idle.body, ["Player 1", "HP 30 / 30", "Shields 10 / 10"]);
     let mut state = serde_json::to_value(t.sim()).unwrap();
     let objects = state["objects"].as_array_mut().unwrap();
     let drone = objects.iter_mut().find(|o| o["id"] == 2).unwrap();
@@ -137,7 +137,7 @@ fn an_own_worker_shows_what_it_carries_and_where_it_delivers() {
     let sim: Sim = serde_json::from_value(state).unwrap();
     let loaded = [
         "Player 1",
-        "HP 20 / 20",
+        "HP 30 / 30",
         "Shields 10 / 10",
         "Carrying 8 Space Crystals",
         "Drop-off: Egress Node",

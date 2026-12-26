@@ -17,7 +17,8 @@ use crate::shapes::{ColorMesh, darken};
 
 /// The placeholder shape of a `kind` unit, its look's (`crate::kinds`): round for the Peacekeeper, shielded or not,
 /// an octagon for the Drone (a HoverVehicle), and a square for the HeavyInfantry: the Guard, the Agent and the
-/// Legionnaires.
+/// Legionnaires. A unit whose Silhouette is a turned square, the Drone's among them, is drawn as its diamond
+/// instead ([`unit_mesh`]).
 fn shape(kind: ObjectKind) -> UnitShape {
     Look::of(kind).unit_shape().unwrap_or(UnitShape::Square)
 }
@@ -102,10 +103,14 @@ pub(super) fn upright_tags(
 /// A unit (placeholders until the art is settled): its silhouette's size in a shape of its own ([`shape`]), filled with
 /// its owner's colour inside a dark rim, and (`with_tick`) a light tick through its front, along local +x, which the
 /// visual's rotation turns to the unit's facing ([`facing_tick`]).
-/// A burrowed unit's visual: the outline of its body's extents, drawn in the blending material
-/// (`structures::underground_material`). Placeholder (not in the design: the art direction)
+/// A burrowed unit's visual: the outline of its body's extents (a turned square's, its diamond), drawn in the
+/// blending material (`structures::underground_material`). Placeholder (not in the design: the art direction)
 /// (`factions/syndicate/units/subterranean_transport.md > Looks`).
 pub(super) fn burrowed_mesh(kind: ObjectKind, color: Color) -> Mesh {
+    if let Some(outer) = diamond(kind, 0.0) {
+        let inner = diamond(kind, structures::RIM_SU).unwrap_or_default();
+        return structures::underground_polygon(&outer, &inner, color).into_mesh();
+    }
     let half = kind.def().half_extents().unwrap_or(Vec2::splat(12.0));
     structures::underground_outline(half, half - Vec2::splat(structures::RIM_SU), color).into_mesh()
 }
@@ -113,6 +118,9 @@ pub(super) fn burrowed_mesh(kind: ObjectKind, color: Color) -> Mesh {
 pub(super) fn unit_mesh(kind: ObjectKind, color: Color, with_tick: bool) -> Mesh {
     let half = kind.def().half_extents().unwrap_or(Vec2::splat(12.0));
     let outline = |inset: f32| -> Vec<Vec2> {
+        if let Some(diamond) = diamond(kind, inset) {
+            return diamond;
+        }
         let h = half - Vec2::splat(inset);
         match shape(kind) {
             UnitShape::Round => (0..16)
@@ -159,6 +167,15 @@ pub(super) fn unit_mesh(kind: ObjectKind, color: Color, with_tick: bool) -> Mesh
         megaphone(&mut mesh, half);
     }
     mesh.into_mesh()
+}
+
+/// A `kind` unit's diamond if its Silhouette is a turned square (`sc_sim::ObjectDef::corner_first`), drawn so whatever
+/// its look's shape: its corners, its sides `inset` su in, so each corner `inset × √2` nearer its centre. `None` for
+/// any other Silhouette.
+fn diamond(kind: ObjectKind, inset: f32) -> Option<Vec<Vec2>> {
+    let corners = kind.def().outline().filter(|_| kind.def().corner_first())?;
+    let pulled = |v: &Vec2| *v - v.normalize_or_zero() * inset * std::f32::consts::SQRT_2;
+    Some(corners.iter().map(pulled).collect())
 }
 
 /// A Prayer-mobile's four wheels ([`UnitShape::Megaphone`]): dark tyres under the hull's corners, along its

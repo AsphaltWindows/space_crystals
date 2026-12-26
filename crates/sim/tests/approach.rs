@@ -532,8 +532,8 @@ fn an_assault_bike_with_a_target_in_range_beside_it_drives_round_then_at_it_till
 /// The same drive as the test before it, its heading turning one way only (`systems/units.md >
 /// FixedTurnRadiusMovement`).
 #[test]
-#[ignore = "a known gap: at 12 su a tick the Bike's way from tick 2 and its chase from tick 11 meet with one turn back of \
-            4° (`systems/units.md > FixedTurnRadiusMovement`)"]
+#[ignore = "a known gap: at 12 su a tick the Bike's way from tick 2 and its chase from tick 6 meet with one turn back \
+            of 4° (`systems/units.md > FixedTurnRadiusMovement`)"]
 fn an_assault_bike_beside_its_target_turns_one_way_only() {
     let mut t = bike_and(centre(6, 6), centre(6, 9));
     let seen_ = until_it_fires(&mut t, 200);
@@ -541,7 +541,7 @@ fn an_assault_bike_beside_its_target_turns_one_way_only() {
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`, then `> Algorithm` 4, Approach
-/// to a firing position: the Assault Bike, the Drone 60 su behind it (6 su clear of its rear), inside its MinRange,
+/// to a firing position: the Assault Bike, the Drone 67.5 su behind it (6 su clear of its rear), inside its MinRange,
 /// first backs off, 118 su east, till the Drone is a grid unit beyond its MinRange (ticks 2 to 19). The Drone is then
 /// behind it, out of its 40° arc, and it can't turn in place: from tick 21 it drives at the Drone (a chase: the
 /// fallback's own move at a target standing still, the fastest way there), round its turning circle clockwise through
@@ -549,7 +549,7 @@ fn an_assault_bike_beside_its_target_turns_one_way_only() {
 /// braking), and first fires in tick 88, after its Aim. It goes 359 su out at the farthest, on 824 su of way.
 #[test]
 fn an_assault_bike_that_backed_off_from_its_target_drives_round_at_it_and_fires() {
-    let mut t = bike_and(Vec2::new(400.0, 400.0), Vec2::new(340.0, 400.0));
+    let mut t = bike_and(Vec2::new(400.0, 400.0), Vec2::new(332.5, 400.0));
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 300);
     assert!((87..=89).contains(&fired(&t)), "it fired in tick {}", fired(&t));

@@ -97,7 +97,10 @@ these.
   in the owner's colour (`player_color`, the editor's slot colours), with a dark rim and a light tick along the
   facing. Only a round body turns with the interpolated facing (`body_turns`), and a body whose
   Silhouette turns with the facing as its collision shape does (`ObjectDef::silhouette_turns`: the Cults' vehicles,
-  their rectangles); such a unit is picked by the box around it as it lies (`selection::pick`). Any other square or
+  their rectangles; the Robo Portal machines, their squares turned corner first into diamonds, the body and the
+  selection outline drawn as diamonds, `units::diamond`, `MarkerShape::Diamond`); such a unit is picked by the box
+  around it as it lies (`selection::pick`), a diamond on the diamond alone (`Selectable::silhouette`,
+  `Selectable::covers`). Any other square or
   octagon stays axis-aligned like its collision box, and only its tick turns (a `FacingTick` child, `has_tick`). Structures and map
   resources never turn, whatever their facing (a structure keeps a unit's facing through `Sim::change_kind`). The
   Colonists' units, the Peacekeeper's two types, the Agent and the Grenadier carry a `UnitTag` child, a `Text2d` of

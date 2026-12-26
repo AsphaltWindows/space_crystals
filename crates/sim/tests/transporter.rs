@@ -94,7 +94,7 @@ fn the_robo_portal_trains_a_transporter_only_with_a_relay_array() {
     let found = transporters(&t);
     assert_eq!(found.len(), 1, "trained");
     let o = t.sim().object(found[0]).unwrap();
-    assert_eq!((o.hp, o.owner), (Some(60.0), Some(P1)));
+    assert_eq!((o.hp, o.owner), (Some(50.0), Some(P1)));
     assert_eq!(o.kind.def().unit.as_ref().unwrap().beacon_capacity_cost, Some(2));
 }
 

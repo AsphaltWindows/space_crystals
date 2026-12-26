@@ -258,7 +258,7 @@ fn the_gate_takes_an_eject_by_the_tunnels_owner_and_tier() {
     t.without_auto_targeting()
         .debug_at(1, DebugCommand::SetTier { id: id(3), tier: 2 })
         .debug_at(1, spawn(TUNNEL, P2, tile(2, 14))) // 4
-        .spawn_unit_at(1, ObjectKind::Drone, P1, Vec2::new(1500.0, 110.0)) // 5: a vehicle
+        .spawn_unit_at(1, ObjectKind::Drone, P1, Vec2::new(1500.0, 96.0)) // 5: a vehicle
         .at(2, P1, enter(&[id(5)], id(3)));
     while inside(&t).is_empty() {
         assert!(t.sim().tick() < 200);

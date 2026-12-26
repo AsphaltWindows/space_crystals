@@ -373,9 +373,9 @@ fn run_checked(sim: &mut Sim, ticks: u32) -> Vec<SimEvent> {
 
 #[test]
 fn a_ground_unit_brought_over_a_cliff_arrives_at_the_nearest_walkable_spot() {
-    // Cliffs on tiles 2..10 × 8..14, the caster above (4, 10): the nearest open ground is to the west.
+    // Cliffs on tiles 3..11 × 8..14, the caster above (4, 10): the nearest open ground is to the west.
     let row = |y: usize| match y {
-        8..14 => format!("..{}{}\n", "c".repeat(8), ".".repeat(50)),
+        8..14 => format!("...{}{}\n", "c".repeat(8), ".".repeat(49)),
         _ => format!("{}\n", ".".repeat(60)),
     };
     let map: String = (0..22).map(row).collect();
@@ -384,7 +384,7 @@ fn a_ground_unit_brought_over_a_cliff_arrives_at_the_nearest_walkable_spot() {
     let events = run_checked(&mut sim, DELAY);
     assert_eq!(arrivals(&events), vec![DRONE]);
     let (at, caster) = (pos(&sim, DRONE), pos(&sim, CASTER));
-    assert!(at.x < 128.0, "west of the cliffs: {at}");
+    assert!(at.x < 192.0, "west of the cliffs: {at}");
     assert!(at.distance(caster) < 256.0, "{at} from {caster}");
 }
 

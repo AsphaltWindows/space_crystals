@@ -14,7 +14,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 /// The attacker: Range 3, which the scenes' gaps count on (out of its Range, within its reach).
 const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su per frame, Range 3, Sight 7
-const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
+const DRONE: ObjectKind = ObjectKind::Drone; // a 36 su square turned 45°, unarmed
 /// The Peacekeeper's acquisition reach on flat ground, from its centre to the target's edge (its SightRange less 1 grid
 /// unit, beyond its Range plus half its width), and its Range, edge to edge.
 fn reach_su() -> f32 {
@@ -308,7 +308,7 @@ fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
 fn several_rejections_are_judged_again_within_the_budget() {
     let mut builder = ScenarioBuilder::new(WALL).spawn(PK, Some(P1), SpawnAt::Point(centre(15, 1))); // 1
     for i in 0..6 {
-        let at = centre(15, 5) + Vec2::new(40.0 * (i as f32 - 2.5), -16.0);
+        let at = centre(15, 5) + Vec2::new(52.0 * (i as f32 - 2.5), -16.0);
         builder = builder.spawn(DRONE, Some(P2), SpawnAt::Point(at)); // 2 to 7
     }
     let mut t = builder.start();
@@ -321,9 +321,9 @@ fn several_rejections_are_judged_again_within_the_budget() {
     let counted = count_judgements(&mut t);
     assert_eq!(counted.most, JUDGE_PATHS_PER_TICK, "at the bound: {counted:?}");
     // As measured with the Peacekeeper's strides (4.5 su a frame), which bring the judgements due in bunches.
-    // 27: the grid units each Drone stays in its reach as it walks, summed over the six.
+    // 26: the grid units each Drone stays in its reach as it walks, summed over the six.
     assert!(
-        counted.again >= 27,
+        counted.again >= 26,
         "each judged again as the Peacekeeper walks on, as measured: {counted:?}"
     );
 }

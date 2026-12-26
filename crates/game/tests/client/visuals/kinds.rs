@@ -1,10 +1,10 @@
 //! How each kind is drawn: a structure as placed with a tag, a Peacekeeper turning with its facing and a
-//! Guard's square axis-aligned with only its tick turning, the Colonists' kinds with their tags, the
-//! Peacekeepers' tags, upright and above the command indicators, a Laser Turret's barrel turning to its target, and
-//! the Shield Battery's cabin turning on its hull.
+//! Guard's square axis-aligned with only its tick turning, the Colonists' kinds with their tags, the Robo Portal's
+//! machines as their diamonds turning with their facing, the Peacekeepers' tags, upright and above the command
+//! indicators, a Laser Turret's barrel turning to its target, and the Shield Battery's cabin turning on its hull.
 
 use space_crystals::command_ui::indicators::INDICATORS_Z;
-use space_crystals::coords::DrawLayer;
+use space_crystals::coords::{DrawLayer, facing_to_rotation};
 use space_crystals::object_render::TurretBarrel;
 
 use super::*;
@@ -434,9 +434,10 @@ fn unit_tags(app: &App, entity: Entity) -> Vec<(ObjectId, String)> {
 }
 
 /// The Colonists' kinds, placeholders until the art direction: a structure is its footprint with
-/// a tag naming its type, as the GDO's are. A unit is its Silhouette's size (the Drone's 36 su square, a Legionnaire's
-/// round one), a square for a Legionnaire and an octagon for the Drone, with a tag naming its type; moving off at an
-/// angle, its body stays axis-aligned and only its own facing tick turns.
+/// a tag naming its type, as the GDO's are. A unit is its Silhouette's size (the Drone's 36 su square turned 45°, a
+/// Legionnaire's round one), a square for a Legionnaire and its diamond for the Drone, with a tag naming its type;
+/// moving off at an angle, a Legionnaire's body stays axis-aligned and only its own facing tick turns, and the Drone's
+/// diamond turns with its facing, its tick drawn on it.
 #[test]
 fn the_colonists_kinds_are_drawn_with_tags() {
     let mut app = headless_app(scenarios::empty(40, 12));
@@ -503,17 +504,106 @@ fn the_colonists_kinds_are_drawn_with_tags() {
             "{kind:?} faces down-right: {facing}"
         );
         let half = kind.def().half_extents().expect("a Silhouette");
-        assert_eq!((lo.truncate(), hi.truncate()), (-half, half), "{kind:?}");
+        let body = app.world().get::<Transform>(entity).unwrap();
+        if kind == ObjectKind::Drone {
+            // Its diamond's corners, its tick 5 su past the leading one.
+            let tip = Vec2::new(half.x + 5.0, half.y);
+            assert!((lo.truncate() + half).abs().max_element() < 1e-3, "{kind:?}: {lo}");
+            assert!((hi.truncate() - tip).abs().max_element() < 1e-3, "{kind:?}: {hi}");
+            assert!(
+                body.rotation.angle_between(facing_to_rotation(facing)) < 1e-3,
+                "{kind:?}"
+            );
+        } else {
+            assert_eq!((lo.truncate(), hi.truncate()), (-half, half), "{kind:?}");
+            assert_eq!(body.rotation, Quat::IDENTITY, "{kind:?}");
+        }
         assert_eq!(
             (tags(&app, entity), unit_tags(&app, entity)),
             (vec![], vec![(id, label)])
         );
-        let body = app.world().get::<Transform>(entity).unwrap();
-        assert_eq!(body.rotation, Quat::IDENTITY, "{kind:?}");
     }
     let mut ticks = app.world_mut().query::<(&FacingTick, &ChildOf)>();
     let ticks: BTreeSet<_> = ticks.iter(app.world()).map(|(t, parent)| (t.0, parent.0)).collect();
-    assert_eq!(ticks, BTreeSet::from(units.map(|id| (id, visuals[&id]))));
+    let tick_of = |id: &ObjectId| (*id, visuals[id]);
+    let own: BTreeSet<_> = units[1..].iter().map(tick_of).collect();
+    assert_eq!(ticks, own, "the Legionnaires' own ticks");
+}
+
+/// The Robo Portal's machines, the Drone, the Observer and the Transporter, fly corner first
+/// (`factions/colonists/units/drone.md > Silhouette`): each placeholder body is its Silhouette's diamond (the own
+/// Observer's, always invisible, its outline), a square turned 45° whose corners lie on its own axes, half the
+/// square's diagonal out (25.46 su for the Drone's and the Observer's 36 su square, 33.94 for the Transporter's 48),
+/// nothing of it beyond but its facing tick, and it turns with its unit's facing: sent north-east, each lies at −45°.
+#[test]
+fn the_robo_portal_machines_are_drawn_as_their_diamonds() {
+    let mut app = headless_app(scenarios::empty(40, 12));
+    app.update();
+    let kinds = [ObjectKind::Drone, ObjectKind::Observer, ObjectKind::Transporter];
+    for (i, kind) in kinds.into_iter().enumerate() {
+        let spawn = debug(DebugCommand::Spawn {
+            kind,
+            owner: Some(PlayerId(1)),
+            at: SpawnAt::Point(TilePos::new(3 + 5 * i as i32, 8).center()),
+            orientation: Default::default(),
+        });
+        app.world_mut().resource_mut::<PendingCommands>().0.push(spawn);
+    }
+    app.update();
+    let units = vec![ObjectId(1), ObjectId(2), ObjectId(3)];
+    for &id in &units {
+        let from = app.world().resource::<SimRes>().object(id).unwrap().pos;
+        let go = PlayerCommand {
+            player: PlayerId(1),
+            command: Command::Order {
+                units: vec![id],
+                kind: OrderKind::Move(Target::Point(from + Vec2::new(480.0, -480.0))),
+                queue: false,
+            },
+        };
+        app.world_mut().resource_mut::<PendingCommands>().0.push(go);
+    }
+    updates(&mut app, 12);
+    let visuals = app.world().resource::<ObjectVisuals>().by_id.clone();
+    for id in units {
+        let o = app.world().resource::<SimRes>().object(id).unwrap();
+        let (kind, facing) = (o.kind, o.facing);
+        assert!(kind.def().corner_first(), "{kind:?}");
+        assert!(
+            (facing + std::f32::consts::FRAC_PI_4).abs() < 0.02,
+            "{kind:?} faces north-east: {facing}"
+        );
+        let entity = visuals[&id];
+        let handle = &app.world().get::<Mesh2d>(entity).expect("a mesh").0;
+        let mesh = app.world().resource::<Assets<Mesh>>().get(handle).unwrap();
+        let Some(VertexAttributeValues::Float32x3(positions)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION) else {
+            panic!("a 2D mesh has positions");
+        };
+        // All but its facing tick, which lies at z 0.002 (`object_render::units`).
+        let body: Vec<Vec2> = (positions.iter())
+            .filter(|p| p[2] != 0.002)
+            .map(|p| Vec2::new(p[0], p[1]))
+            .collect();
+        let r = kind.def().half_extents().unwrap().x;
+        let corners = [
+            Vec2::new(r, 0.0),
+            Vec2::new(0.0, r),
+            Vec2::new(-r, 0.0),
+            Vec2::new(0.0, -r),
+        ];
+        for corner in corners {
+            assert!(body.iter().any(|v| v.distance(corner) < 1e-3), "{kind:?}: {body:?}");
+        }
+        assert!(
+            body.iter().all(|v| v.x.abs() + v.y.abs() <= r + 1e-3),
+            "{kind:?}: inside it: {body:?}"
+        );
+        let body = app.world().get::<Transform>(entity).unwrap();
+        assert!(
+            body.rotation.angle_between(facing_to_rotation(facing)) < 1e-3,
+            "{kind:?} turns with its facing"
+        );
+    }
 }
 
 /// The Peacekeeper's two types carry tags of their own, `PK` and `PS` (a unit is drawn

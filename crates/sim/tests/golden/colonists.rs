@@ -24,13 +24,13 @@ use sc_sim::{per_sec, secs};
 use ObjectKind::{Beacon, BioPortal, Drone, RifleLegionnaire as Rifle, SabreLegionnaire as Sabre};
 
 /// [`opening`]'s last tick, 2:08: the Bio Portal has trained two Sabres, and the first has converted. A Sabre takes
-/// 480 ticks (15 s): the first comes out of the Bio Portal in tick 3550, the second in tick 4030, before this tick.
+/// 480 ticks (15 s): the first comes out of the Bio Portal in tick 3342, the second in tick 3894, before this tick.
 const OPENING_END: Tick = secs(128.0);
-/// [`versus_gdo`]'s last tick, 5242 (2:43.8): the game's end, as player 1's last Egress Node falls and it is defeated.
+/// [`versus_gdo`]'s last tick, 5320 (2:46.3): the game's end, as player 1's last Egress Node falls and it is defeated.
 /// A replay plays back in the client to where its game ended
 /// (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the golden game ends
 /// there too, with its last checkpoint.
-const VERSUS_END: Tick = 5242;
+const VERSUS_END: Tick = 5320;
 /// [`opening`]'s camera starts over this tile: player 1's base, its field and its Bio Portal.
 const OPENING_CAMERA: TilePos = TilePos::new(13, 7);
 /// [`versus_gdo`]'s: player 1's base and where the fight is.
@@ -77,8 +77,8 @@ pub(crate) fn opening() -> Game {
 /// them to player 1's field in waves of two of AttackMove (the game's waves are five, and the Rifle Legionnaires at the
 /// defence, walking in strides, lose to a wave of five without a kill). The Colonists' Shields take hits
 /// (`systems/combat.md > Shields`), the Colonists hit back, and units die on either side; the Colonists' first Sabre
-/// comes out of the Bio Portal in tick 3550, the second in 4030 (the opening's Drones walk at 144 su/s, and deploy
-/// later), and the waves of two take the Colonists' last Egress Node in tick 5242, which defeats player 1 and ends the
+/// comes out of the Bio Portal in tick 3294, the second in 3774 (the opening's Drones walk at 144 su/s, and deploy
+/// later), and the waves of two take the Colonists' last Egress Node in tick 5320, which defeats player 1 and ends the
 /// game.
 pub(crate) fn versus_gdo() -> Game {
     Game {

@@ -74,4 +74,8 @@ pub(crate) struct Oriented {
     pub facing: f32,
     /// That facing as a unit vector (`math::facing_vector`): the direction of its length.
     pub axis: Vec2,
+    /// Whether it is a square that goes corner first, a diamond (`defs::ObjectDef::corner_first`): it has no length
+    /// to keep off its heading, and it goes round a standing unit on the side it is on across its move, as a round
+    /// body does (`collide::contact`).
+    pub corner_first: bool,
 }

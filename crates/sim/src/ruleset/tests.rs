@@ -110,8 +110,8 @@ fn only_numbers_change_without_a_new_game() {
         change("Peacekeeper", "diameter")
     );
     assert_eq!(
-        changed(&|r| r.defs.get_mut(ObjectKind::Drone).footprint = Footprint::Silhouette { w: 40.0, h: 36.0 }),
-        change("Drone", "w")
+        changed(&|r| r.defs.get_mut(ObjectKind::Hornet).footprint = Footprint::Silhouette { w: 52.0, h: 48.0 }),
+        change("Hornet", "w")
     );
     assert_eq!(
         changed(&|r| r.bases.get_mut(UnitBase::Mech).crushes = false),

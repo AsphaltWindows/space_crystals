@@ -15,8 +15,8 @@ use super::{P1, P2};
 /// (`factions/colonists/structures/relay_array.md > Research > Low-Latency Control`).
 const KINDS: [(ObjectKind, f32, f32); 3] = [
     (Drone, per_sec(192.0), per_sec(230.4)),
-    (Observer, per_sec(112.0), per_sec(134.4)),
-    (Transporter, per_sec(128.0), per_sec(153.6)),
+    (Observer, per_sec(192.0), per_sec(230.4)),
+    (Transporter, per_sec(160.0), per_sec(192.0)),
 ];
 /// Where the racers start, and how far east they go.
 const START_X: f32 = 100.0;
@@ -75,8 +75,8 @@ fn race(t: &mut TestSim, now: Tick, ids: &[u32]) -> Vec<u32> {
         .collect()
 }
 
-/// With Low-Latency Control, player 1's Drone, Observer and Transporter, made before it, have top speeds 14.4, 8.4 and
-/// 9.6 (per 1/16 s), and go a fixed distance about a fifth faster than player 2's, which keep 12, 7 and 8; player 1's
+/// With Low-Latency Control, player 1's Drone, Observer and Transporter, made before it, have top speeds 14.4, 14.4 and
+/// 12 (per 1/16 s), and go a fixed distance about a fifth faster than player 2's, which keep 12, 12 and 10; player 1's
 /// Carrier keeps its own, and a Drone made after it has the higher one.
 #[test]
 fn low_latency_control_raises_the_three_kinds_top_speeds_a_fifth() {

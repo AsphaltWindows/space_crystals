@@ -9,7 +9,7 @@ use sc_sim::production::exit::HEADINGS;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
     ArmyCap, ArmyResource, BuildingOrientation, DebugCommand, EnergyDoorway, Faction, MoveStatus, ObjectId, ObjectKind,
-    OrderKind, ProductionCommand, Rally, Rotation, Sim, SimEvent, Target, Tick, Vec2, math,
+    OrderKind, ProductionCommand, Rally, Rotation, Shape, Sim, SimEvent, Target, Tick, Vec2, math,
 };
 
 use super::doors::{exit_of, step_checked};
@@ -26,9 +26,6 @@ pub(super) const PORTAL: ObjectId = ObjectId(1);
 /// The centre of [`robo_portal`]'s Robo Portal, and of [`bio_portal`]'s Bio Portal.
 pub(super) const ROBO: Vec2 = Vec2::new(896.0, 512.0);
 const BIO: Vec2 = Vec2::new(864.0, 480.0);
-
-/// The half extents of a Drone.
-const HALF: Vec2 = Vec2::splat(18.0);
 
 /// Player 1, Colonists, with a Robo Portal (1) on tiles (12, 6) to (15, 9) of a 30 × 20 map: x 768..1024, y
 /// 384..640, its centre [`ROBO`]. Two Egress Nodes (2, 3) in the far corner: Beacon Capacity 15.
@@ -338,7 +335,10 @@ fn with_no_rally_point_the_heading_is_random_by_the_seed() {
         }
         for exit in &exits[..7] {
             let stands = t.pos(exit.unit.0);
-            let clear = portal.outside(ROBO, exit.heading, HALF);
+            // Its diamond's box as it lies, facing its heading.
+            let facing = t.sim().object(exit.unit).unwrap().facing;
+            let half = Shape::silhouette(DRONE, Vec2::ZERO, facing).bound_half();
+            let clear = portal.outside(ROBO, exit.heading, half);
             assert!(stands.distance(clear) < 1e-3, "{stands} for {clear}");
             assert_eq!(exit_of(t.sim(), exit.unit), None);
         }

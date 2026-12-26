@@ -58,7 +58,7 @@ fn a_drone_walks_to_the_centre_of_its_site_and_deploys_on_arrival() {
         t.run_until(start + frames - 1);
         let o = object(&t, 2);
         assert_eq!(o.transform.as_ref().unwrap().frames_done(), frames);
-        let max = 20.0 + 100.0 * frames as f32 / DEPLOYMENT_FRAMES as f32;
+        let max = 30.0 + 90.0 * frames as f32 / DEPLOYMENT_FRAMES as f32;
         assert_eq!(
             (o.max_hp(), o.hp, o.max_shields()),
             (Some(max), Some(max), Some(10.0)),

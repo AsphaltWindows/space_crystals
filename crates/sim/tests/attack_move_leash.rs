@@ -123,7 +123,7 @@ fn after_a_fight_the_leash_still_measures_from_the_route_planned_at_the_start() 
     assert!(t.sim().object(id(2)).is_some(), "the Peacekeeper got away");
     assert_eq!(
         t.sim().object(id(3)).and_then(|o| o.hp),
-        Some(20.0),
+        Some(30.0),
         "the Drone wasn't shot"
     );
 }

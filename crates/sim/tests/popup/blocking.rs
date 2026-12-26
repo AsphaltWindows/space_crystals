@@ -223,9 +223,9 @@ fn its_owners_idle_agent_over_it_is_off_it_when_an_enemy_comes_in_range_and_it_r
 /// The push itself, with an idle unit that goes for no enemy: player 1's Drone, unarmed, on the middle of the lowered
 /// turret's tile. Player 2's Guard appears in the turret's Range in tick `g`. The turret picks it in `g` and can't
 /// rise; phase 5d of `g + 1` asks the Drone to step off, and it takes that one sidestep from `g + 2`: due east (x on a
-/// tie, east where the centres coincide), 50 space units at its 6 a tick, to where its box touches the tile's edge,
-/// which it reaches in `g + 10` (eight steps of 6 and one of 2). The turret starts to rise in that tick and fires 26
-/// ticks later; the Drone stays where it stepped to, idle.
+/// tie, east where the centres coincide), 57.5 space units (half the tile and half its diagonal) at its 6 a tick, to
+/// where its west corner touches the tile's edge, which it reaches in `g + 11` (nine steps of 6 and one of 3.5). The
+/// turret starts to rise in that tick and fires 26 ticks later; the Drone stays where it stepped to, idle.
 #[test]
 fn its_owners_idle_unit_over_it_is_pushed_off_and_it_rises() {
     let mut t = lowered(with_turret());
@@ -249,22 +249,24 @@ fn its_owners_idle_unit_over_it_is_pushed_off_and_it_rises() {
     let mut steps = Vec::new();
     while over_the_turret(&t, drone) {
         assert_eq!(popup(&t, POPUP), Some(PopUp::Lowered { blocked: true }));
-        assert!(t.sim().tick() < g + 10);
+        assert!(t.sim().tick() < g + 11, "{steps:?}");
         t.step();
         steps.push(object(&t, drone).pos.x - CENTRE.x);
     }
-    assert_eq!(
-        steps,
-        [6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 50.0],
-        "just clear of the tile"
+    let clear = 32.0 + sc_sim::Footprint::diamond_half(36.0);
+    assert_eq!(steps[..9], [6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0]);
+    assert!(
+        steps.len() == 10 && (steps[9] - clear).abs() < 1e-3,
+        "just clear of the tile: {steps:?}"
     );
-    assert_eq!(t.sim().tick(), g + 10);
+    assert_eq!(t.sim().tick(), g + 11);
     assert_eq!(object(&t, drone).pos.y, CENTRE.y);
     assert_eq!(popup(&t, POPUP), Some(PopUp::Rising(frames(0, 16))));
-    t.run_until(g + 10 + 26);
-    assert_eq!(shots(&t, POPUP), [g + 10 + 26]);
+    t.run_until(g + 11 + 26);
+    assert_eq!(shots(&t, POPUP), [g + 11 + 26]);
     let o = object(&t, drone);
-    assert_eq!(o.pos, CENTRE + Vec2::new(50.0, 0.0), "it stays where it stepped to");
+    assert_eq!(o.pos.x - CENTRE.x, steps[9], "it stays where it stepped to");
+    assert_eq!(o.pos.y, CENTRE.y);
     assert!(o.orders.as_ref().is_some_and(|orders| orders.is_idle()));
 }
 
@@ -275,8 +277,9 @@ fn a_pushed_unit_passes_the_request_on_to_the_idle_unit_in_its_way() {
     let mut t = lowered(with_turret());
     next_debug(&mut t, spawn(DRONE, P1, CENTRE));
     let drone = newest(&t);
-    // Its neighbour to the east, box against box, clear of the tile.
-    next_debug(&mut t, spawn(DRONE, P1, CENTRE + Vec2::new(50.0, 0.0)));
+    // Its neighbour to the east, clear of the tile and 6.5 su off its box: in the way of its step off the tile.
+    let clear = 32.0 + sc_sim::Footprint::diamond_half(36.0);
+    next_debug(&mut t, spawn(DRONE, P1, CENTRE + Vec2::new(clear, 0.0)));
     let neighbour = newest(&t);
     assert!(!over_the_turret(&t, neighbour));
     next_debug(&mut t, spawn(GUARD, P2, east(4.5)));
@@ -284,7 +287,10 @@ fn a_pushed_unit_passes_the_request_on_to_the_idle_unit_in_its_way() {
     next(&mut t, P2, order(guard, OrderKind::Hold));
     t.run(80);
     assert!(!over_the_turret(&t, drone), "{:?}", object(&t, drone).pos);
-    assert!(object(&t, neighbour).pos.x > CENTRE.x + 50.0, "the neighbour made room");
+    assert!(
+        object(&t, neighbour).pos.x > CENTRE.x + clear,
+        "the neighbour made room"
+    );
     assert!(matches!(popup(&t, POPUP), Some(PopUp::Raised { .. })));
     assert!(!shots(&t, POPUP).is_empty());
 }

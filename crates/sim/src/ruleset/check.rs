@@ -512,8 +512,8 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
         return invalid("default_rally", "must be positive");
     }
     let radius = def.unit.as_ref().and_then(|unit| unit.separation_radius);
-    if let (Some(radius), Some(silhouette)) = (radius, def.silhouette())
-        && radius <= silhouette.max_element()
+    if let (Some(radius), Some(side)) = (radius, def.longer_side())
+        && radius <= side
     {
         return invalid("separation_radius", "must be longer than the Silhouette");
     }

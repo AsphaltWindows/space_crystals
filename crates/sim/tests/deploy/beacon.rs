@@ -130,9 +130,9 @@ fn run_frames(sim: &mut Sim, n: u32, frames: u32) {
 }
 
 /// HP interpolation (`factions/colonists/economy.md > HP/Shields Interpolation`, current += newMax − oldMax each
-/// frame): a Drone at 10/20 HP deploys undisturbed and completes at 110/120; a deploying Beacon hit for 30
-/// at 50% shows 40/70 and completes at 90/120. The damage is set by editing saves, as no command deals an exact amount:
-/// Drone 2 at 10 HP when ordered, and Beacon 2 at 40 of its 70 after 48 frames. Each stays as short of its maximum all
+/// frame): a Drone at 10/30 HP deploys undisturbed and completes at 100/120; a deploying Beacon hit for 30
+/// at 50% shows 45/75 and completes at 90/120. The damage is set by editing saves, as no command deals an exact amount:
+/// Drone 2 at 10 HP when ordered, and Beacon 2 at 45 of its 75 after 48 frames. Each stays as short of its maximum all
 /// the way.
 #[test]
 fn damage_taken_before_or_while_deploying_stays_taken() {
@@ -148,20 +148,20 @@ fn damage_taken_before_or_while_deploying_stays_taken() {
     for frames in [1, 48, 95, 96] {
         run_frames(&mut sim, 2, frames);
         let o = sim.object(id(2)).unwrap();
-        let max = 20.0 + 100.0 * frames as f32 / DEPLOYMENT_FRAMES as f32;
+        let max = 30.0 + 90.0 * frames as f32 / DEPLOYMENT_FRAMES as f32;
         assert_eq!(o.max_hp(), Some(max), "{frames} frames");
-        assert!(close(o.hp, max - 10.0), "{frames} frames: {:?}", o.hp);
+        assert!(close(o.hp, max - 20.0), "{frames} frames: {:?}", o.hp);
     }
-    assert!(!sim.object(id(2)).unwrap().is_transforming(), "complete at 110/120");
+    assert!(!sim.object(id(2)).unwrap().is_transforming(), "complete at 100/120");
     let mut t = base().start();
     let start = deployed(&mut t);
     t.run_until(start + 47);
-    let mut sim = edited(t.sim(), 2, "hp", serde_json::json!(40.0));
-    assert_eq!(sim.object(id(2)).unwrap().max_hp(), Some(70.0), "50%");
+    let mut sim = edited(t.sim(), 2, "hp", serde_json::json!(45.0));
+    assert_eq!(sim.object(id(2)).unwrap().max_hp(), Some(75.0), "50%");
     for frames in [49, 72, 96] {
         run_frames(&mut sim, 2, frames);
         let o = sim.object(id(2)).unwrap();
-        let max = 20.0 + 100.0 * frames as f32 / DEPLOYMENT_FRAMES as f32;
+        let max = 30.0 + 90.0 * frames as f32 / DEPLOYMENT_FRAMES as f32;
         assert!(close(o.hp, max - 30.0), "{frames} frames: {:?}", o.hp);
     }
     let o = sim.object(id(2)).unwrap();

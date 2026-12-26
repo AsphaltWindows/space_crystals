@@ -14,9 +14,15 @@ fn object(id: u32, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) -> Obje
     }
 }
 
-/// A Drone (SightRange 5, `factions/colonists/units/drone.md`) of `owner` on tile `(x, y)`.
+/// A Subterranean Transport (SightRange 5, `factions/syndicate/units/subterranean_transport.md`) of `owner` on
+/// tile `(x, y)`.
 fn scout(id: u32, owner: PlayerId, x: i32, y: i32) -> Object {
-    object(id, ObjectKind::Drone, Some(owner), TilePos::new(x, y).center())
+    object(
+        id,
+        ObjectKind::SubterraneanTransport,
+        Some(owner),
+        TilePos::new(x, y).center(),
+    )
 }
 
 /// A resource of `kind` whose footprint starts at tile `(x, y)`.

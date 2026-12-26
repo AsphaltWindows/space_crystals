@@ -35,11 +35,11 @@ fn of_two_drones_arriving_together_the_lower_id_mines_and_the_other_goes_to_the_
 /// `factions/colonists/units/drone.md > Patch Occupancy`
 #[test]
 fn with_no_patch_free_drones_wait_and_the_one_that_waited_longest_mines_next() {
-    // Patch 1; patch 2, 6 grid units east of it, out of everyone's sight; node 3. Drone 4 comes from the west and
+    // Patch 1; patch 2, 7 grid units east of it, out of everyone's sight; node 3. Drone 4 comes from the west and
     // arrives last; Drones 5 (south) and 6 (north) arrive together.
     let mut t = flat(16, 10)
         .spawn(PATCH, None, tile(5, 2))
-        .spawn(PATCH, None, tile(11, 2))
+        .spawn(PATCH, None, tile(12, 2))
         .spawn(NODE, Some(P1), tile(5, 5))
         .spawn(DRONE, Some(P1), centre(1, 2))
         .spawn(DRONE, Some(P1), centre(5, 4))

@@ -240,7 +240,10 @@ fn ground_half_extents(kind: ObjectKind) -> Option<Vec2> {
     let def = kind.def();
     let unit = def.unit.as_ref()?;
     let half = def.half_extents().filter(|_| unit.domain() == Domain::Ground)?;
-    Some(if def.silhouette_turns() {
+    Some(if def.corner_first() {
+        // A turned square's corners are its box's half width from its centre, whatever its facing.
+        half
+    } else if def.silhouette_turns() {
         Vec2::splat(half.length())
     } else {
         half

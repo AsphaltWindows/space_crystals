@@ -2,15 +2,15 @@
 //! architecture > Visuals`): a marker under each object the local player has selected, and the box while
 //! a selection box is dragged (`systems/controls/selection.md > BoxSelection`).
 //!
-//! Placeholders until the art, the design gives none: a ring around a unit's silhouette and a frame
-//! inside a tile-based object's footprint, coloured by the object's relation to the local player (own
-//! green, ally blue, enemy red, neutral yellow). Rings are drawn in the unit-decal layer, under the units
-//! and over the structures they may stand on (`crate::object_render::draw_layer`); a frame, which the
-//! object's visual would cover there, just in front of its object. The ActiveGroup's rings are solid and
-//! thick, the other groups' dashed and thin (frames: thick and thin). Meshes are made once per shape,
-//! relation and activity; a marker whose object changed its shape (`SimEvent::KindChanged`: a Beacon
-//! warping in a bigger building) gets the mesh of its new one. A selected record (a GDO player's
-//! remembered SupplyDeliveryStation) is marked where it is shown.
+//! Placeholders until the art, the design gives none: a ring around a unit's silhouette (a diamond around a turned
+//! square's, turned with its facing) and a frame inside a tile-based object's footprint, coloured by the object's
+//! relation to the local player (own green, ally blue, enemy red, neutral yellow). Rings are drawn in the unit-decal
+//! layer, under the units and over the structures they may stand on (`crate::object_render::draw_layer`); a frame,
+//! which the object's visual would cover there, just in front of its object. The ActiveGroup's rings are solid and
+//! thick, the other groups' dashed and thin (frames: thick and thin). Meshes are made once per shape, relation and
+//! activity; a marker whose object changed its shape (`SimEvent::KindChanged`: a Beacon warping in a bigger building)
+//! gets the mesh of its new one. A selected record (a GDO player's remembered SupplyDeliveryStation) is marked where it
+//! is shown.
 
 use std::collections::BTreeMap;
 
@@ -20,7 +20,7 @@ use sc_sim::{ObjectId, ObjectKind, SU_PER_GU};
 
 use super::ControlStates;
 use super::pick::{Relation, Selectable};
-use crate::coords::{DrawLayer, view_to_world};
+use crate::coords::{DrawLayer, facing_to_rotation, lerp_facing, view_to_world};
 use crate::fog::LocalSight;
 use crate::input::ActionState;
 use crate::shapes::{ColorMesh, vertex_color_material};
@@ -44,6 +44,8 @@ const FRAME_INSET_SU: f32 = 4.0;
 const FRAME_Z: f32 = 0.0005;
 /// Segments of a ring; a dashed ring draws every other one.
 const RING_SEGMENTS: usize = 28;
+/// The pieces of each side of a diamond marker: the inactive one is dashed, every other piece drawn.
+const DIAMOND_PIECES: usize = 4;
 /// The box being dragged: its colour and line width (placeholders).
 const DRAG_BOX_COLOR: Color = Color::srgb(0.45, 1.0, 0.55);
 const DRAG_BOX_WIDTH_SU: f32 = 2.0;
@@ -77,11 +79,13 @@ pub struct SelectionMarkers {
     pub by_id: BTreeMap<ObjectId, Entity>,
 }
 
-/// A marker's outline: a ring for a unit, a frame for a tile-based object of a `w` × `h` footprint. A component of
-/// the marker too: the shape its mesh has.
+/// A marker's outline: a ring for a unit, a diamond for a unit whose Silhouette is a turned square
+/// (`sc_sim::ObjectDef::corner_first`), turned with its facing, a frame for a tile-based object of a `w` × `h`
+/// footprint. A component of the marker too: the shape its mesh has.
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum MarkerShape {
     Ring(ObjectKind),
+    Diamond(ObjectKind),
     Frame { w: u32, h: u32 },
 }
 
@@ -116,8 +120,9 @@ struct Shown<'w> {
 }
 
 impl Shown<'_> {
-    /// Each selected object as it is drawn, its marker's shape, and whether it is in the ActiveGroup.
-    fn markers(&self) -> Vec<(Selectable, MarkerShape, bool)> {
+    /// Each selected object as it is drawn, its marker's shape, whether it is in the ActiveGroup, and its facing as
+    /// drawn (0 for a record).
+    fn markers(&self) -> Vec<(Selectable, MarkerShape, bool, f32)> {
         if !self.mode.is_game() {
             return Vec::new();
         }
@@ -126,23 +131,25 @@ impl Shown<'_> {
         selection
             .ids()
             .filter_map(|id| {
-                let (shown, placement) = match sim.object(id).filter(|o| sight.sees(o)) {
+                let (shown, placement, facing) = match sim.object(id).filter(|o| sight.sees(o)) {
                     Some(object) => {
                         let pos = object.prev_pos.lerp(object.pos, self.alpha.0);
                         let shown = Selectable::of(object, self.player.0, sim.map(), pos, &self.tuning.look);
-                        (shown, object.placement)
+                        let facing = lerp_facing(object.prev_facing, object.facing, self.alpha.0);
+                        (shown, object.placement, facing)
                     }
                     None => {
                         let record = sight.remembered_record(id)?;
                         let shown = Selectable::remembered(record, self.player.0, sim.map());
-                        (shown, Some(record.placement))
+                        (shown, Some(record.placement), 0.0)
                     }
                 };
                 let shape = match placement {
                     Some(p) => MarkerShape::Frame { w: p.w, h: p.h },
+                    None if shown.kind.def().corner_first() => MarkerShape::Diamond(shown.kind),
                     None => MarkerShape::Ring(shown.kind),
                 };
-                Some((shown, shape, selection.in_active_group(id)))
+                Some((shown, shape, selection.in_active_group(id), facing))
             })
             .collect()
     }
@@ -184,7 +191,7 @@ fn sync_markers(
     mut markers: Query<(&mut SelectionMarker, &mut MarkerShape, &mut Mesh2d, &mut Transform)>,
 ) {
     let wanted = shown.markers();
-    let keep: BTreeMap<ObjectId, ()> = wanted.iter().map(|(s, _, _)| (s.id, ())).collect();
+    let keep: BTreeMap<ObjectId, ()> = wanted.iter().map(|(s, ..)| (s.id, ())).collect();
     index.by_id.retain(|id, entity| {
         let kept = keep.contains_key(id);
         if !kept {
@@ -192,7 +199,7 @@ fn sync_markers(
         }
         kept
     });
-    for (object, shape, active) in wanted {
+    for (object, shape, active, facing) in wanted {
         let marker = SelectionMarker {
             id: object.id,
             relation: object.relation,
@@ -201,9 +208,12 @@ fn sync_markers(
         let z = match shape {
             // Inside the footprint, which the object's visual covers: just in front of the object.
             MarkerShape::Frame { .. } => DrawLayer::GroundObjects.z_at(object.depth) + FRAME_Z,
-            MarkerShape::Ring(_) => DrawLayer::UnitDecals.z_at(object.depth),
+            MarkerShape::Ring(_) | MarkerShape::Diamond(_) => DrawLayer::UnitDecals.z_at(object.depth),
         };
-        let transform = Transform::from_translation(view_to_world(object.drawn).extend(z));
+        let mut transform = Transform::from_translation(view_to_world(object.drawn).extend(z));
+        if let MarkerShape::Diamond(_) = shape {
+            transform.rotation = facing_to_rotation(facing);
+        }
         match index.by_id.get(&object.id).and_then(|&e| markers.get_mut(e).ok()) {
             Some((mut current, mut current_shape, mut mesh, mut placed)) => {
                 if *current != marker || *current_shape != shape {
@@ -247,6 +257,21 @@ fn marker_mesh(shape: MarkerShape, relation: Relation, active: bool) -> Mesh {
             };
             let step = if active { 1 } else { 2 };
             for i in (0..RING_SEGMENTS).step_by(step) {
+                mesh.quad([at(i, inner), at(i, outer), at(i + 1, outer), at(i + 1, inner)], color);
+            }
+        }
+        MarkerShape::Diamond(kind) => {
+            // As far outside the diamond's sides as a ring is outside a unit's corners; a corner leads, along +x.
+            let corner = kind.def().half_extents().unwrap_or(Vec2::splat(12.0)).x;
+            let outer = corner + (RING_GAP_SU + ACTIVE_WIDTH_SU) * std::f32::consts::SQRT_2;
+            let inner = outer - width * std::f32::consts::SQRT_2;
+            let at = |i: usize, r: f32| {
+                let (side, along) = (i / DIAMOND_PIECES, (i % DIAMOND_PIECES) as f32 / DIAMOND_PIECES as f32);
+                let corner = |k: usize| Vec2::from_angle(k as f32 * std::f32::consts::FRAC_PI_2) * r;
+                corner(side).lerp(corner(side + 1), along).extend(0.0)
+            };
+            let step = if active { 1 } else { 2 };
+            for i in (0..4 * DIAMOND_PIECES).step_by(step) {
                 mesh.quad([at(i, inner), at(i, outer), at(i + 1, outer), at(i + 1, inner)], color);
             }
         }

@@ -299,7 +299,8 @@ pub(crate) fn locate_oriented(
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }
-            | Footprint::RoundedTrapezoid { .. },
+            | Footprint::RoundedTrapezoid { .. }
+            | Footprint::Diamond { .. },
             SpawnAt::Point(pos),
         ) => {
             if map.contains_point(pos) {

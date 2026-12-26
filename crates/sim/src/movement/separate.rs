@@ -18,8 +18,8 @@
 //!   the mover doesn't already overlap, nor a blocked tile. A unit shut in on every side stays where it is.
 //!
 //! A stack of `n` idle units on one point comes apart one unit at a time, the highest id first: within
-//! `36 × (n − 1)` ticks for Drones (36 su at 1 su a tick each), and sooner while two of them move at once
-//! (`tests/movement_separate.rs`).
+//! `51 × (n − 1)` ticks for Drones (the box around a Drone's diamond, about 51 su, at 1 su a tick each), and sooner
+//! while two of them move at once (`tests/movement_separate.rs`).
 
 use glam::Vec2;
 

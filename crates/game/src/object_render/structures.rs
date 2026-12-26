@@ -99,6 +99,19 @@ pub(super) fn underground_outline(half: Vec2, inner: Vec2, color: Color) -> Colo
     mesh
 }
 
+/// [`underground_outline`] of a convex polygon, `outer` its corners and `inner` the same corners its rim's width in:
+/// the rim one band a side, the fill inside `inner`.
+pub(super) fn underground_polygon(outer: &[Vec2], inner: &[Vec2], color: Color) -> ColorMesh {
+    let rim = color.to_srgba().with_alpha(UNDERGROUND_RIM_ALPHA);
+    let mut mesh = ColorMesh::triangles();
+    for (i, j) in (0..outer.len()).map(|i| (i, (i + 1) % outer.len())) {
+        mesh.polygon(&[outer[i], outer[j], inner[j], inner[i]], BASE_Z, rim.into());
+    }
+    let fill = darken(color.to_srgba(), 0.8).with_alpha(UNDERGROUND_FILL_ALPHA);
+    mesh.polygon(inner, BASE_Z, fill.into());
+    mesh
+}
+
 /// The material of an underground structure's visual: the vertex colours, alpha included, blended over what lies
 /// below, `dim` × as bright (1 live, less for a record's: `super::remembered`).
 pub(super) fn underground_material(dim: f32) -> ColorMaterial {

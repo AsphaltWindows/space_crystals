@@ -11,10 +11,10 @@ fn a_cancel_turns_it_back_into_the_drone_with_the_fraction_of_its_hp() {
     let start = deployed(&mut t);
     t.run_until(start + 47);
     let o = object(&t, 2);
-    assert_eq!((o.max_hp(), o.hp), (Some(70.0), Some(70.0)), "halfway");
+    assert_eq!((o.max_hp(), o.hp), (Some(75.0), Some(75.0)), "halfway");
     assert_eq!(capacity(&t, P1), (0, 5));
     let centre = deploy::site(SITE).center();
-    for (hp, drone) in [(52.5, 15.0), (0.5, 1.0), (70.0, 20.0)] {
+    for (hp, drone) in [(56.25, 22.5), (0.5, 1.0), (75.0, 30.0)] {
         let mut sim = edited(t.sim(), 2, "hp", serde_json::json!(hp));
         let cmd = PlayerCommand {
             player: P1,
@@ -40,7 +40,7 @@ fn a_cancel_turns_it_back_into_the_drone_with_the_fraction_of_its_hp() {
         let o = sim.object(id(2)).unwrap();
         assert_eq!(
             (o.kind, o.hp, o.max_hp()),
-            (Drone, Some(drone), Some(20.0)),
+            (Drone, Some(drone), Some(30.0)),
             "from {hp}"
         );
         assert_eq!((o.pos, o.placement, o.transform.as_ref()), (centre, None, None));

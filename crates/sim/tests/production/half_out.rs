@@ -13,19 +13,19 @@ use super::portals::{PORTAL, SABRE, run_exits, set_rally, train};
 use super::queue::crystals;
 use super::{P1, P2, at, tile};
 
-/// Where the Sabre of [`walled_in`] stops: its round Silhouette against the Drones east of the portal, its centre on
-/// the footprint's east side.
+/// Where the Sabre of [`walled_in`] stops: its round Silhouette against the Shield Batteries east of the portal, its
+/// centre on the footprint's east side.
 const HALF_OUT: Vec2 = Vec2::new(960.0, 480.0);
-/// The Drones of player 2's in its reach, the two whose shared corner it touches ([`walled_in`]).
-const IN_REACH: [ObjectId; 2] = [ObjectId(5), ObjectId(6)];
+/// The Shield Batteries of player 2's in its reach, the two whose shared corner it touches ([`walled_in`]).
+const IN_REACH: [ObjectId; 2] = [ObjectId(4), ObjectId(5)];
 
 /// Player 1, Colonists, with an unturned Bio Portal (1), open north and east, on tiles (12, 6) to (14, 8) of a 30 × 20
 /// map (x 768..960, y 384..576, its centre (864, 480)), and two Egress Nodes (2, 3) in the far corner: Beacon Capacity
-/// 15. Mountains on the five tiles along its north side, (11, 5) to (15, 5), and a column of six Drones of player 2's
-/// (4 to 9, Colonists: unarmed) east of it, touching, their west faces a Sabre's radius off its east side, Drones 5 and
-/// 6 meeting on its middle row: no open direction is free, so the Sabre it trains in tick 1, rallied due east, walks
-/// out east all the same and stops half out against the corner Drones 5 and 6 share, its order to the rally point
-/// failing in time; either of them alone still holds it there. Then `more`.
+/// 15. Mountains on the five tiles along its north side, (11, 5) to (15, 5), and a column of three Shield Batteries of
+/// player 2's (4 to 6, Colonists: unarmed; 96 × 60 su, unturned) east of it, touching, their west faces a Sabre's
+/// radius off its east side, Batteries 4 and 5 meeting on its middle row: no open direction is free, so the Sabre it
+/// trains in tick 1, rallied due east, walks out east all the same and stops half out against the corner Batteries 4
+/// and 5 share, its order to the rally point failing in time; either of them alone still holds it there. Then `more`.
 fn walled_in(more: fn(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
     let mut rows = vec![".".repeat(30); 20];
     rows[5].replace_range(11..16, "MMMMM");
@@ -35,9 +35,9 @@ fn walled_in(more: fn(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
         .spawn(ObjectKind::BioPortal, Some(P1), tile(12, 6))
         .spawn(ObjectKind::EgressNode, Some(P1), tile(1, 1))
         .spawn(ObjectKind::EgressNode, Some(P1), tile(1, 4));
-    for k in 0..6 {
-        let x = 960.0 + sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 + 18.0;
-        builder = builder.spawn(ObjectKind::Drone, Some(P2), at(x, 426.0 + 36.0 * k as f32));
+    for k in 0..3 {
+        let x = 960.0 + sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 + 48.0;
+        builder = builder.spawn(ObjectKind::ShieldBattery, Some(P2), at(x, 450.0 + 60.0 * k as f32));
     }
     let mut t = more(builder).start();
     t.debug_at(1, crystals(P1, 100));
@@ -118,12 +118,12 @@ fn a_unit_half_out_of_a_portal_auto_targets_an_enemy_in_reach_and_hits_it() {
     let mut t = walled_in(|b| b);
     let (sabre, idle) = stuck(&mut t);
     run_exits(&mut t, idle + 80);
-    let dealt = IN_REACH.map(|drone| hits(&t, sabre, drone, idle));
+    let dealt = IN_REACH.map(|battery| hits(&t, sabre, battery, idle));
     assert!(dealt.iter().sum::<usize>() >= 2, "{dealt:?}");
     still_half_out(&t, sabre);
 }
 
-/// Able to attack, ordered: with auto-targeting off, the Sabre takes an explicit Attack on a Drone in its reach,
+/// Able to attack, ordered: with auto-targeting off, the Sabre takes an explicit Attack on a Battery in its reach,
 /// through the gate, and hits it without leaving its doorway; the other one it leaves alone. Ordered while its move to
 /// the rally point still tries, which the Attack replaces, and again once it is idle there.
 #[test]
@@ -152,14 +152,14 @@ fn a_unit_half_out_of_a_portal_carries_out_an_attack_on_an_enemy_in_reach() {
     still_half_out(&t, sabre);
 }
 
-/// "Attackable": a Rifle Legionnaire of player 2's east of the Drones (10, 4 grid units of Range) takes an Attack on
+/// "Attackable": a Rifle Legionnaire of player 2's east of the Batteries (7, 4 grid units of Range) takes an Attack on
 /// the Sabre through the gate and hits it, auto-targeting off.
 #[test]
 fn a_unit_half_out_of_a_portal_can_be_attacked() {
     let mut t = walled_in(|b| b.spawn(ObjectKind::RifleLegionnaire, Some(P2), at(1150.0, 480.0)));
     t.without_auto_targeting();
     let (sabre, idle) = stuck(&mut t);
-    let rifle = ObjectId(10);
+    let rifle = ObjectId(7);
     assert_eq!(t.sim().validate(&order(P2, rifle, OrderKind::Attack(sabre))), Ok(()));
     t.order_at(idle + 1, P2, &[rifle], OrderKind::Attack(sabre), false);
     run_exits(&mut t, idle + 80);

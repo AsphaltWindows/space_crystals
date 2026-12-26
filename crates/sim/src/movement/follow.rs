@@ -661,7 +661,7 @@ fn follow(
     }
     // The contact step is made once the unit is on its end, or past it.
     if let Some(aside) = mover.step_aside
-        && aside.is_done(from, *pos)
+        && aside.is_done(from, *pos, matches!(model, Some(Model::Drag(_))))
     {
         mover.step_aside = None;
     }

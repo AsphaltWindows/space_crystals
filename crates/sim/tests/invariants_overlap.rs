@@ -18,6 +18,8 @@ use sc_sim::{
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const DRONE: ObjectKind = ObjectKind::Drone;
+/// Half the Drone's diagonal: its Silhouette is a 36 su square turned 45°.
+const HALF: f32 = sc_sim::Footprint::diamond_half(36.0);
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 
 fn id(n: u32) -> ObjectId {
@@ -64,13 +66,13 @@ fn is_mining(sim: &Sim, n: u32) -> bool {
 }
 
 /// A patch at tile (6, 2) and an Egress Node of player 1 south of it. Drone 3 of player 1 mines the patch and Drone 4
-/// of player 2 waits for it, inside Drone 3; Drone 5 of player 1 and Peacekeeper 6 stand idle to the east. The state
-/// after 72 ticks: the two Drones have come to rest (they brake), and Drone 3 mines on.
+/// of player 2 waits for it, inside Drone 3; Drone 5 of player 1 and Peacekeeper 6 stand idle to the east. Stepped
+/// until Drone 3 mines and the two Drones have come to rest (they brake).
 fn field() -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(14); 10].join("\n"))
         .spawn(ObjectKind::CrystalPatch, None, SpawnAt::Tile(TilePos::new(6, 2)))
         .spawn(ObjectKind::EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(6, 5)))
-        .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(416.0, 250.0)))
+        .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(416.0, 240.0)))
         .spawn(DRONE, Some(P2), SpawnAt::Point(Vec2::new(420.0, 294.0)))
         .spawn(DRONE, Some(P1), SpawnAt::Point(Vec2::new(600.0, 250.0)))
         .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(700.0, 250.0)))
@@ -78,8 +80,11 @@ fn field() -> TestSim {
     t.without_auto_targeting();
     t.order_at(1, P1, &[id(3)], OrderKind::Gather(id(1)), false);
     t.order_at(1, P2, &[id(4)], OrderKind::Gather(id(1)), false);
-    t.run_until(72);
-    assert!(is_mining(t.sim(), 3));
+    let at_rest = |t: &TestSim| t.mover(3).momentum == Vec2::ZERO && t.mover(4).momentum == Vec2::ZERO;
+    while !(is_mining(t.sim(), 3) && at_rest(&t)) {
+        assert!(t.sim().tick() < 80, "{}", t.ascii(None));
+        t.step();
+    }
     t
 }
 
@@ -94,11 +99,17 @@ fn two_units_that_come_to_overlap_break_i1() {
         "a Peacekeeper on an idle Drone"
     );
     assert!(
-        breaks_i1(&checker, sim, 5, pos(sim, 6) + Vec2::new(30.5, 0.0)),
+        breaks_i1(&checker, sim, 5, pos(sim, 6) + Vec2::new(13.5 + HALF - 1.0, 0.0)),
         "by one space unit"
     );
-    // Touching is free, as ever: the Drone's half width and the round Peacekeeper's radius apart.
-    assert!(!breaks_i1(&checker, sim, 5, pos(sim, 6) + Vec2::new(31.5, 0.0)));
+    // Touching is free, as ever: the Drone's west corner on the round Peacekeeper's edge, half the Drone's diagonal
+    // and the Peacekeeper's radius apart (and a thousandth of a space unit for the diagonal's rounding).
+    assert!(!breaks_i1(
+        &checker,
+        sim,
+        5,
+        pos(sim, 6) + Vec2::new(13.5 + HALF + 1e-3, 0.0)
+    ));
 }
 
 /// Exception 1 is for **two gathering Drones**. A unit that isn't one may not overlap one that is: not an idle
@@ -109,8 +120,9 @@ fn a_gathering_drone_and_a_unit_that_is_not_one_break_i1() {
     let sim = t.sim();
     let checker = Invariants::new(sim);
     for gatherer in [3, 4] {
+        // A little south of the gatherer's centre: facing east, the idle Drone's north corner would reach the patch.
         assert!(
-            breaks_i1(&checker, sim, 5, pos(sim, gatherer)),
+            breaks_i1(&checker, sim, 5, pos(sim, gatherer) + Vec2::new(0.0, 8.0)),
             "an idle Drone on gathering Drone {gatherer}"
         );
         assert!(
@@ -165,20 +177,23 @@ fn a_drone_that_left_its_job_for_another_order_breaks_i1_by_a_new_overlap() {
 #[test]
 fn a_pair_that_overlapped_is_excused_only_until_it_has_separated() {
     let mut t = field();
-    t.order_at(73, P2, &[id(4)], OrderKind::Hold, false);
+    let now = t.sim().tick();
+    t.order_at(now + 1, P2, &[id(4)], OrderKind::Hold, false);
     // `TestSim` checks every tick: holding inside Drone 3, Drone 4 breaks nothing.
-    t.run_until(78);
+    t.run_until(now + 6);
     assert!(is_mining(t.sim(), 3) && !is_mining(t.sim(), 4));
     let sim = t.sim();
     let miner = pos(sim, 3);
     let checker = Invariants::new(sim);
     // Still overlapping, elsewhere in Drone 3: excused, for the pair overlapped the tick before.
     assert!(!breaks_i1(&checker, sim, 4, miner + Vec2::new(-20.0, 10.0)));
-    // But not with anyone else: the idle Drone 5 never overlapped it.
-    assert!(breaks_i1(&checker, sim, 5, pos(sim, 4)));
-    // Apart for a tick, then inside again: caught.
-    let apart = put(sim, 4, miner + Vec2::new(36.0, 0.0));
+    // But not with anyone else: the idle Drone 5 never overlapped it. The puts here stay 8 su south of the miner's
+    // row, so that no Drone's corner reaches the patch's tile, whatever its facing.
+    let south = Vec2::new(0.0, 8.0);
+    assert!(breaks_i1(&checker, sim, 5, pos(sim, 4) + south));
+    // Apart for a tick (a Drone's diagonal off, whatever their facings), then inside again: caught.
+    let apart = put(sim, 4, miner + Vec2::new(2.0 * HALF + 1.0, 0.0) + south);
     let checker = Invariants::new(&apart);
-    assert!(breaks_i1(&checker, &apart, 4, miner + Vec2::new(35.0, 0.0)));
-    assert!(breaks_i1(&checker, &apart, 4, miner));
+    assert!(breaks_i1(&checker, &apart, 4, miner + Vec2::new(35.0, 0.0) + south));
+    assert!(breaks_i1(&checker, &apart, 4, miner + south));
 }

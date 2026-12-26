@@ -208,7 +208,7 @@ fn directional_armour_touches_the_overflow_only() {
     assert_eq!(hits[1].0 - hits[0].0, 32);
     assert_eq!((hits[0].2, hits[0].3), (8.0, 0.0));
     assert_eq!((hits[1].2, hits[1].3), (6.0, 2.0 * 1.25));
-    assert_eq!(object(t.sim(), 1).hp, Some(20.0 - 2.5));
+    assert_eq!(object(t.sim(), 1).hp, Some(30.0 - 2.5));
 }
 
 /// `> ShieldRegenRate`: 0.125 a tick, so 0 to 15 in 120 ticks, and never above the maximum. A neutral object's Shields
@@ -232,7 +232,7 @@ fn shields_regenerate_from_nothing_to_full_in_120_ticks() {
 }
 
 /// A dead object does not regenerate: the regeneration runs after phase 5e's dead have left the game, so a unit killed
-/// in a tick ends it gone, its Shields with it. Player 2's two Peacekeepers kill player 1's Drone (20 HP, 10 Shields).
+/// in a tick ends it gone, its Shields with it. Player 2's two Peacekeepers kill player 1's Drone (30 HP, 10 Shields).
 #[test]
 fn the_dead_are_gone_before_the_shields_regenerate() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
