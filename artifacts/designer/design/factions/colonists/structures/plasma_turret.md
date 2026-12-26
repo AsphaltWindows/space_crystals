@@ -17,5 +17,5 @@ Colonists anti-ground defensive structure. Fires an energy beam at ground target
 - **Upgrades per level** (designer placeholders, 2026-12-14): +2 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); no armour line (Colonists buildings get none; their upgrade is Shield Generators).
 - Size **2x2**; SymmetryType AAAA; MaxHP **250**; MaxShields **50**; PointArmor **2**, FullArmor **8** (Building armor rule, n = 2); SightRange **7 grid units**; Groupable true.
 - Attack: Damage **20**; Range **6 grid units**; MinRange 0; **Aim 4, Firing 2, Cooldown 4, Reload 10**: a 20-frame (1.25 s) cycle, 16 damage per second before armor (against PointArmor 2: about 14).
-- Warp In: **150 Space Crystals, 400 frames (25 s)** (Constructs List).
+- Warp In: **150 Space Crystals, 400 frames (25 s)** (Constructs List; **Space Crystals only**: user, 2026-12-25; the amount is a placeholder).
 - ObjectInterfaceState: as the Skysling's (no commands beyond selection).

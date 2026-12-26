@@ -3561,3 +3561,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T23:55Z — Colonists one-off research costs set one by one (user) (1135).
 - 2026-12-26T00:05Z — Refineries convert 8 output/s (user; Flux Reactor 8 Flux/s from 4+4, option A); Field Catalysts → 10/s (1136).
 - 2026-12-26T00:15Z — Refinery storage 100 in / 100 out; Flux Reactor 100 per input (user) (1137).
+- 2026-12-26T00:20Z — Plasma Turret and Skysling Space Crystals only (user) (1138).
