@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **A0011** (Art Director; blocks HoH delivery, not modelling): the Hand of Heaven model's cab and turntable overhang its 128 × 68 Silhouette by up to 7.6 su (drawn 143 × 68). (a) allow, (b) lengthen to ~142 (a direct Rig shell would then kill it: ~250 > 240, reversing Q0349's outcome), (c) shrink the drawing.
 - **Q0351** (non-blocking): Shield Battery cabin idle facing (hold / return to front); a cast whose target leaves range while the cabin turns (drop / keep waiting / become a cast order).
 - **Q0352** (non-blocking): corner-first Drone loses its speed going round a non-gathering Drone (contact push kills speed); (a) accept, (b) hover vehicles keep speed when pushed off units, (c) local avoidance, (d) own Drones always pass through each other.
 
