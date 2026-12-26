@@ -5540,5 +5540,7 @@ Last triaged: 0610.
 | 1137 **Refineries: storage 100** | **queued** in **RF1** (triaged 2026-12-25 19:38): MaxInputStorage 100 (per input at the Flux Reactor), MaxOutputStorage 100; output full pauses conversion; input full makes Drones wait, with a notification; its Verification (deliveries accepted to 100, the next Drone waits with a notification; conversion stops at 100 stored) | — |
 | 1138 **Colonists defences: Space Crystals only** | **in progress** in **CC1** (folded in by message 2026-12-25 19:38): no change, the Plasma Turret and the Skysling 150 SC, 25 s; a test that both warp in with Space Crystals alone | — |
 | 1139 **Drone: lore and look** | **done** (no gameplay change; triaged 2026-12-25 19:38) | — |
+| 1140 **Drone: electrodes; it unfolds into the Beacon** | **done** (no gameplay change: art only; its Verification once the Drone's and the Beacon's sprites are delivered; triaged 2026-12-25 19:38) | — |
+| 1141 **Observer and Transporter on the Drone's octahedral frame** | **done** (no gameplay change: art only; triaged 2026-12-25 19:38) | — |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
 | Q0315 | Re-planning on deviation: the tolerance (8 su) and the small/large boundary (2 GU, or terrain or a structure in the way): a proposal, as 0842 asked | no: ST2 proceeds on the proposal | **open** | answered by 0849 (the proposal, the boundary at 1 GU, 64 su; in **ST2**) |
