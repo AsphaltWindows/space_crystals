@@ -4,6 +4,12 @@ The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see
 
 **Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md).
 
+**Lore** (user, 2026-12-25; lore, not its gameplay use): the **primary automated economic unit** the Colonists send to planets to **establish crystal collection and processing bases**.
+
+**Look** (user, 2026-12-25, for the Art Director; **look only**):
+- **Octahedral**: its body is an octahedron (designer reading: two square pyramids joined at their bases). From above it fits its 36 × 36 square Silhouette.
+- It is a hover vehicle (UnitBase below), so it floats above the ground (designer reading).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - HoverVehicle
