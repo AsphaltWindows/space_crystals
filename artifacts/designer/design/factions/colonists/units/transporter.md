@@ -10,7 +10,7 @@
 **Lore** (user, 2026-12-25; lore, not its gameplay use): the same frame, used to **facilitate local unit relocation**: moving units **within the same combat zone** (the same map), powered by its energy generator. (Units arrive from the homeworld through portals; the Transporter only moves them around on the planet.)
 
 **Look** (user, 2026-12-25, for the Art Director; **look only**):
-- The Drone's **octahedral frame**, hovering in the air (it is a hovering aircraft).
+- The Drone's **octahedral frame**, hovering in the air (it is a hovering aircraft), **corner first** like the Drone (one corner of the octahedron is its nose; user, 2026-12-25).
 - **Around the frame, an energy generator** (designer reading: the generator surrounds the octahedron), which powers its Transport.
 
 ## Entity Type - Unit
@@ -46,10 +46,10 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 
 **Placeholder stats** (designer, 2026-12-03, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): no weapon; +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Adaptive Spaceframes; factions/colonists/structures/structural_analyzer.md > Research).
-- Silhouette **48x48 su**; **SeparationRadius 56 su** (Silhouette side + 8 su); MaxHP **50** (user, 2026-12-25; was 60); MaxShields **10** (user, 2026-12-25; was 40); PointArmor 0, FullArmor 0; SightRange **8 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
-- UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.6 su/frame²**; OmniDirectionalAcceleration **0.2 su/frame²**; DragRatio **0.1 per frame** (top speed 8 su/frame); TurnRate **12°/frame**.
+- Silhouette **48x48 su, turned 45° to its facing: a corner points forward**, as the Drone's and Observer's (user, 2026-12-25: corner first; size kept at 48 × 48, larger than theirs, with the generator around the frame; about 68 su across travelling straight); **SeparationRadius 56 su** (Silhouette side + 8 su); MaxHP **50** (user, 2026-12-25; was 60); MaxShields **10** (user, 2026-12-25; was 40); PointArmor 0, FullArmor 0; SightRange **8 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
+- UnitBaseAttributes[HoverCraft]: top speed **160 su/s**, slower than the Drone's and Observer's 192 (user, 2026-12-25), with **basically the same floatiness** (user): the Drone's **DragRatio 2.4 per second** and its 3 : 1 forward-to-sideways thrust, scaled to the lower speed (designer arithmetic): ForwardAcceleration **288 su/s²**, OmniDirectionalAcceleration **96 su/s²** ((288 + 96) / 2.4 = 160); about 90% of top speed in about 1 s, coasting to a near stop in about 1 s, as the Drone; TurnRate **360° per second**, half the Drone's (user, 2026-12-25; a half-turn in 0.5 s) (were 0.6 and 0.2 su/frame², 0.1 per frame and 12°/frame at 16 fps: top speed 128 su/s, 192° per second).
 - **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (factions/colonists/structures/relay_array.md > Research).
 - Energy: **MaxEnergy 200** (**250** with **Power Cells**, Fusion Core one-off, user 2026-12-14); starts at **50**; regenerates **0.75 per second** (**0.9375** with Power Cells (user, 2026-12-16: max-energy upgrades raise regeneration by the same 25%: systems/mechanics/energy_and_effects.md > Energy pools)) (a full pool moves 8 Beacon Capacity of units, e.g. 4 Lancers or 8 Drones; 25 energy refills in about 33 s).
 - Transport delay **16 frames (1 s)**.
-- Cost: Robo Portal, **75 Space Crystals + 50 Essence** (types: user, 2026-12-25; amounts: designer's proposal, accepted by the user, 2026-12-25; provisional; was 125 Space Crystals), 400 frames (25 s); hotkey **E** (greyed until both a Relay Array and a Fusion Core stand, as the Shield Battery's two prerequisites).
+- Cost: Robo Portal, **50 Space Crystals + 100 Essence** (user, 2026-12-25; briefly 75 + 50 Essence, the designer's proposal; was 125 Space Crystals), 400 frames (25 s); hotkey **E** (greyed until both a Relay Array and a Fusion Core stand, as the Shield Battery's two prerequisites).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, E Hold Position, S Patrol, X Stop), plus **F: Transport** (then left-click an own unit; right-click or Escape cancels the targeting). Right-click: Move (Follow on a unit).
