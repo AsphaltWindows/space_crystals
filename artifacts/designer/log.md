@@ -3578,3 +3578,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T03:40Z — Supply Chopper 175 HP, PA 1 kept (FullArmor 25.15), sight 7, UC 2 kept, 100 SC / 10 s kept; free Chopper counts past the cap (B) (user) (1152).
 - 2026-12-26T04:00Z — A0011 → c: Hand of Heaven drawn within 128 × 68; Silhouette unchanged; fit method is AD + user (1153).
 - 2026-12-26T04:15Z — Q0351 → 1b (cast source returns to front at rest), 2c (target leaving range mid-turn makes the cast an order) (1154).
+- 2026-12-26T04:30Z — Q0352 → a: corner-first Drone slowdown round non-gathering Drones accepted (1155).
