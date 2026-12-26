@@ -192,10 +192,11 @@ GDO supply collection structure. Serves as the drop-off point for supplies gathe
 - CurrentBuildProgress: number (frames elapsed) | None
 
 ### Produces:
-- Supply Chopper: 100 Space Crystals, 160 frames (10 seconds)
+- Supply Chopper: **100 Space Crystals, 10 seconds** (user, 2026-12-26: kept)
 
 ### On Placement:
 - One Supply Chopper is spawned on the tower at no additional cost (included in tower's construction cost). This chopper is automatically attached to the tower.
+- **The free Chopper counts toward Unit Control like any unit, even past the cap** (user, 2026-12-26): it is always spawned. A player taken over 200 this way keeps the Chopper but can't start producing units until back under the cap with room for them (factions/gdo/overview.md > Unit Control).
 
 ### Landing and Attachment:
 - A Supply Chopper landing on a Supply Tower (or a Supply Delivery Station) squares up to the grid as it lands (user, 2026-12-26: factions/gdo/units/supply_chopper.md > Squaring up on the Supply Tower and Supply Delivery Station).

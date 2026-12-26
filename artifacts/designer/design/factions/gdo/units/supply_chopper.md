@@ -31,12 +31,12 @@ Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field 
 ## Faction - GlobalDefenseOrganization
 ## Silhouette - 120x120 space units (square) (user, 2026-12-26: larger; it sits inside a 2 × 2 Supply Delivery Station (128 × 128) with 4 su to spare on each side, and a 3 × 3 Supply Tower (192 × 192) with 36; was 60 × 60)
 ## SeparationRadius - 128 space units (Silhouette side + 8 su, the rule of Q0181; was 68 for the 60 × 60 Silhouette)
-## MaxHP - 150
-## UnitControlCost - 2 (designer placeholder, 2026-11-27; Q0182)
-## PointArmor - 1
-## FullArmor - 1
+## MaxHP - 175 (user, 2026-12-26; was 150)
+## UnitControlCost - 2 (user, 2026-12-26: kept; was a designer placeholder, 2026-11-27, Q0182). The free Chopper that comes with a Supply Tower counts too, even past the cap (factions/gdo/economy.md > SupplyTower > On Placement).
+## PointArmor - 1 (user, 2026-12-26: kept)
+## FullArmor - 25.15 (by the area rule: 1 × 120 × 120 ÷ 572.56, designer arithmetic; was written 1)
 ## Upgrades per level - +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Reinforced Airframes) (designer placeholders, 2026-12-13)
-## SightRange - 5 grid units
+## SightRange - 7 grid units (user, 2026-12-26; was 5)
 ## Destructible - true
 ## Groupable - true
 ## UnitBase - HoverCraft

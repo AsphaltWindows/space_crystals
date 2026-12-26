@@ -3575,3 +3575,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T02:30Z — Robo Portal machines done; summary entry for Director and Art Director (1149).
 - 2026-12-26T03:00Z — Supply Chopper: 264 su/s (user; floatiness kept, designer reading); capacity 4 Unit Control (6 with Expanded Cargo Bay), any mix (user) (1150).
 - 2026-12-26T03:15Z — Supply Chopper 120 × 120, SeparationRadius 128; squares up landing on Supply Tower / SDS (user) (1151).
+- 2026-12-26T03:40Z — Supply Chopper 175 HP, PA 1 kept (FullArmor 25.15), sight 7, UC 2 kept, 100 SC / 10 s kept; free Chopper counts past the cap (B) (user) (1152).
