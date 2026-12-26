@@ -375,5 +375,13 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
   - HELPER_RULES now require a guard before every render: at most 4096 px on the longest side and at most 256 samples.
   - With the user's go-ahead ("You can probably try to kill blender yourself right?"), I stopped Blender with SIGTERM by its process ID. Nothing was lost: every build lives in its module on disk, and no .blend was open.
 - **Recovery:** the user restarts Blender and reconnects the MCP, then each helper rebuilds from its module.
+- **I restart Blender myself** (2026-12-25, the user: "Can you not restart it yourself?"). The MCP add-on has `auto_start_server` on, so a fresh Blender serves port 9876 within about 5 s and answers MCP calls after about 20 s more. The steps:
+  1. Pause the helpers at safe points (builds deleted, state in files).
+  2. Save the old process's display environment (DISPLAY, XAUTHORITY, DBUS_SESSION_BUS_ADDRESS, XDG_*, HOME, PATH, LANG from `/proc/PID/environ`).
+  3. Stop it with `kill -TERM PID`. It exits in about 2 s.
+  4. Relaunch from /tmp: `env -i <saved vars> setsid nohup /home/iv/opt/blender-5.3.1/blender`.
+  5. Wait for the port, check telemetry_consent is false, then resume the helpers.
+  
+  Any consent dialog that appears is still the user's to answer. Restart at about 8 GB.
 - **Second restart (2026-12-25 evening):** after 4 h 42 min with five helpers, Blender reached 9.7 GB (peak 10.4) with the machine's swap full; deleting a build and purging made it grow, not shrink. Paused the four helpers at safe points (builds deleted, state in files), the user restarted Blender, and it came back at 0.4 GB. Rule: when Blender passes about 8.5 GB, pause the helpers and plan a restart with the user; helpers now pause on their own above 8 GB. Also cleared 1.3 GB of paint `work/` folders from tmpfs scratch (copies of references only).
 - **Leftover:** the killed Blender's temp folder (`/tmp/blender_CqRNpA`, 931 MB in tmpfs) stays until the user okays deleting it.
