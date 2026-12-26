@@ -1,6 +1,6 @@
 # Q0349 — Does a direct Artillery Rig shell still kill the Hand of Heaven at 128 × 68?
 
-- **Date**: 2026-12-25T23:58:00Z
+- **Date**: 2026-12-25T23:55:44Z
 - **Blocking**: no. Proceeding as written: MaxHP 240, so a direct Rig shell leaves it at about 14 HP. The test of that kill is ignored until this is answered.
 - **Docs**: `factions/cults/units/hand_of_heaven.md > Attributes` (MaxHP 240 and its arithmetic); `factions/gdo/units/artillery_rig.md` (the deployed attack: 750 over a 96 su radius); `systems/combat.md > AoEDamage`
 
