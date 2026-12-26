@@ -29,8 +29,8 @@ const RALLY: Vec2 = Vec2::new(1728.0, 608.0);
 /// The Hand of Heaven is queued in this tick, the three Recruits inside (walking in strides, the last goes in in tick
 /// 67), early enough that it stands at the rally point by [`ATTACK`].
 const TRAIN: Tick = secs(4.5);
-/// It comes out 30 s after the queue, the queue's tick the first.
-const OUT: Tick = TRAIN + 959;
+/// It comes out 10 s after the queue, the queue's tick the first.
+const OUT: Tick = TRAIN + 319;
 /// It is ordered to attack the Deployment Center in this tick, from the rally point, 20 grid units east of it.
 const ATTACK: Tick = secs(38.75);
 /// Its missiles leave in these ticks, one cycle apart (5 s, 160 ticks: `systems/combat.md > AttackPhase`), and land in
@@ -72,7 +72,7 @@ fn gap(hand: &sc_sim::Object, target: &sc_sim::Object) -> f32 {
 
 /// Player 1's three Recruits (ids 2–4) go into its Junkyard (id 1) in tick 1, and its Recruit by player 2's base
 /// (id 5) holds there; at [`TRAIN`] the Junkyard queues a Hand of Heaven (W: Build Hand of Heaven; 3 Recruits,
-/// 150 Space Crystals, 30 s), which comes out at [`OUT`] half inside the middle of side C, facing out, at full
+/// 150 Space Crystals, 10 s), which comes out at [`OUT`] half inside the middle of side C, facing out, at full
 /// HP, the Recruit inside the longest, the other two gone, and drives to the Junkyard's default rally point. At
 /// [`ATTACK`] it is ordered to attack player 2's Deployment Center (id 6), 20 grid units west: it drives into range,
 /// 11 grid units, and stands there, well beyond its own sight of 7 and the Deployment Center's of 6, where only the

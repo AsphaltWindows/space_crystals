@@ -56,12 +56,12 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
         // place to the Heavy Portal.
         upgrade: Some(Recipe {
             kind: ObjectKind::HeavyPortal,
-            cost: 150,
+            cost: 0,
             frames: secs(30.0),
             requires: &[],
             supplies: 0,
             flux: 0,
-            alloys: 0,
+            alloys: 100,
             essence: 0,
         }),
         ..StructureDef::NONE
@@ -92,12 +92,12 @@ mod tests {
             structure.upgrade,
             Some(Recipe {
                 kind: ObjectKind::HeavyPortal,
-                cost: 150,
+                cost: 0,
                 frames: 960,
                 requires: &[],
                 supplies: 0,
                 flux: 0,
-                alloys: 0,
+                alloys: 100,
                 essence: 0,
             })
         );
@@ -129,13 +129,13 @@ mod tests {
                     },
                     Recipe {
                         kind: ObjectKind::Psion,
-                        cost: 50,
+                        cost: 0,
                         frames: 480,
                         requires: &[ObjectKind::PsionicAmplifier],
                         supplies: 0,
                         flux: 150,
                         alloys: 0,
-                        essence: 0,
+                        essence: 50,
                     },
                 ][..]
             )

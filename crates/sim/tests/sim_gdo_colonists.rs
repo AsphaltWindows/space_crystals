@@ -9,6 +9,7 @@ mod bunker;
 #[path = "campus_research/main.rs"]
 mod campus_research;
 mod carrier;
+mod colonist_costs;
 mod colonists;
 #[path = "colonists_research/main.rs"]
 mod colonists_research;

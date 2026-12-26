@@ -37,6 +37,15 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `Sim::pending_builds`; a fuzz of the gate and the arrival; in modules by topic: `gate`, `arrival`,
   `pending`, `fuzz`). Unit tests: `deploy.rs`'s, `placement/tests/`
   (reservations, `Mode::Known`) and `transform/tests.rs` (the load hashed).
+- **The Colonists' costs' tests** (*Economy > Prices*) are `crates/sim/tests/colonist_costs.rs` (in `sim_gdo_colonists`,
+  on the built-in rules, the refined resources charged as Space Crystals: the Bio Portal's V for 100, a Psion for 200, a
+  Fusion Core's Warp In for 150 and its cancel's 112, research levels and one-offs at their sums, the Demolisher's 25 s,
+  the Transporter's Relay Array and Fusion Core, the defences for Space Crystals alone) and
+  `crates/sim/tests/rules/refined_costs.rs` (in the `rules` program, `ColonistsRules::refined_as_crystals` off: each
+  resource deducted, the first one short refusing, a Warp In's cancel refunding 75% of each and a portal upgrade's all
+  of it in its own resource, a Shield Battery's Essence back from a destroyed portal, a Warden's Alloys from a cancel).
+  The client's are `command_ui/interface/tests/colonist_costs.rs` (a greyed Warp In and research, their hints giving
+  what they charge and what the banks lack) and `hud/info_panel/hint.rs`'s (a price in several resources).
 - **The Colonists' tech buildings' tests** are `crates/sim/tests/tech_buildings.rs` (in `sim_gdo_colonists`: from an
   established Beacon, each of the six warps in for its cost over its WarpInTime, its HP and Shields rising, on the
   footprint the Warp In derives, and stands with its stats; a Beacon that can't pay warps nothing) and the golden
@@ -56,59 +65,80 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   (the Warp In (Advanced) menu's Plasma Turret greyed without a Fusion Core and live with one; its empty command
   panel) and its kind's unit test (the shot is a streak). The stat block is
   `defs/colonists/structures/plasma_turret.rs`'s unit test.
-- **The Star Portal's and the Talon's tests** are `crates/sim/tests/talon.rs` (in `sim_gdo_colonists`: a Heavy Portal's V
-  costs 200 Space Crystals and 40 s, it trains nothing meanwhile and then is a Star Portal in place; no Warp In; a
-  Talon trained there costs 175 over 25 s and leaves the doorway flying; its bolts hit a ground unit and an
-  aircraft for 8, 0.625 s apart, never missing; its full-speed turn radius is about 300 su; on Hold it circles and
-  fires only at what comes into range; an idle one circles 96 su from its orbit, a Sparrow 64) and the golden `colonists_star_portal` (a Heavy Portal upgrades to a Star Portal
-  and trains a Talon, which shoots down an enemy Dragonfly). The client's are the Heavy Portal's panel (its V live) in
-  `tests/commands/portals.rs`, the panel tests in `command_ui/interface/tests/colonists.rs` and the Talon's kind's unit
-  test (the shot is a streak). The stat blocks are `defs/colonists/structures/star_portal.rs`'s and
-  `defs/colonists/units/talon.rs`'s unit tests. The Talon gives its own idle circle (1.5 grid units).
+- **The Star Portal's and the Talon's tests** are `crates/sim/tests/talon.rs` (in `sim_gdo_colonists`: a Heavy Portal's
+  V costs its 100 Essence, charged as 100 Space Crystals, and 40 s, it trains nothing meanwhile and then is a Star
+  Portal in place; no Warp In; a Talon trained there costs 175 over 25 s and leaves the doorway flying; its bolts hit a
+  ground unit and an aircraft for 8, 0.625 s apart, never missing; its full-speed turn radius is about 300 su; on Hold
+  it circles and fires only at what comes into range; an idle one circles 96 su from its orbit, a Sparrow 64) and the
+  golden `colonists_star_portal` (a Heavy Portal upgrades to a Star Portal and trains a Talon, which shoots down an
+  enemy Dragonfly). The client's are the Heavy Portal's panel (its V live) in `tests/commands/portals.rs`, the panel
+  tests in `command_ui/interface/tests/colonists.rs` and the Talon's kind's unit test (the shot is a streak). The stat
+  blocks are `defs/colonists/structures/star_portal.rs`'s and `defs/colonists/units/talon.rs`'s unit tests. The Talon
+  gives its own idle circle (1.5 grid units).
 - **The Demolisher's tests** are `crates/sim/tests/demolisher.rs` (in `sim_gdo_colonists`: the Heavy Portal's R needs a
-  Structural Analyzer, costs 250 Space Crystals over 35 s; its damage ramps threefold over ten hits on one target; it
-  out-ranges a Missile Turret on level ground and downhill; the uphill case, pinned as built, is the open question's)
-  and the golden `colonists_demolisher` (one trained, ordered to attack a turret beyond the turret's range, destroys it
-  unhurt). The client's are the Heavy Portal's panel (its R greyed without an Analyzer, live with one) in
-  `tests/commands/portals.rs`, the panel tests in `command_ui/interface/tests/colonists.rs` and the kind's panel. The
-  stat block is `defs/colonists/units/demolisher.rs`'s unit test.
+  Structural Analyzer, costs 100 Space Crystals and 150 Alloys, charged as 250 Space Crystals, over 25 s; its damage
+  ramps threefold over ten hits on one target; it out-ranges a Missile Turret on level ground and downhill; the uphill
+  case, pinned as built, is the open question's) and the golden `colonists_demolisher` (one trained, ordered to attack a
+  turret beyond the turret's range, destroys it unhurt). The client's are the Heavy Portal's panel (its R greyed without
+  an Analyzer, live with one) in `tests/commands/portals.rs`, the panel tests in
+  `command_ui/interface/tests/colonists.rs` and the kind's panel. The stat block is
+  `defs/colonists/units/demolisher.rs`'s unit test.
 - **The Psion's tests** are `crates/sim/tests/psion.rs` (in `sim_gdo_colonists`: the Bio Portal's E needs a Psionic
-  Amplifier and trains it for 50 Space Crystals and 150 Flux over 15 s, refuses it with 149 Flux, and refunds both
-  on a cancel and when the portal is destroyed; its stat block; ordered to attack an enemy ground unit it walks up and
-  strikes in melee, one hit a second, harder and slower than the Legionnaire (Sabre)'s; it never strikes an
-  aircraft). The client's are the Bio Portal's panel (its E greyed without an Amplifier, live with one; greyed with one
-  but 149 Flux, where E gives `NO_FLUX_TEXT` and its hint both prices) in `tests/commands/portals.rs` and the
-  panel tests in `command_ui/interface/tests/colonists.rs`. The stat block is `defs/colonists/units/psion.rs`'s unit
-  test. Its golden is `colonists_psion` (`crates/sim/tests/golden/colonists.rs`: a Psion trained, its Flux set by a
-  debug command, Disabling an enemy Raptor, a Phase Anchor and its Phase Shift, a Preservation (granted its research,
-  cast once the Disable's 50 energy has come back to 75) with orders queued around it, and a melee fight). The energy
-  tests (Disable's cost with no cooldown, Preservation's gate and cost, Psionic Resonance's +50 pool, a queued Disable
-  without energy dropped) end `crates/sim/tests/psion.rs`; the client's are `command_ui/interface/tests/psion.rs`.
-- **The Warden's tests** are `crates/sim/tests/warden.rs` (in `sim_gdo_colonists`: the Heavy Portal's E needs an Exophysics Engine, costs 175 Space Crystals and 50 Alloys over 20 s, is refused with 49 Alloys, and a cancel refunds both; it reaches top speed and stops within a dozen frames, and its hull and its 360° turret turn about 8° a frame; a torpedo hits a hovering aircraft without hurting the ground units under its burst, and a flying one dodges it; a slow torpedo at a ground unit that does not home, so a moving unit sidesteps it, and blasts 48 su round; Attack Ground fires a torpedo at a point; none at a target inside 1 grid unit) and the golden `colonists_warden` (one trained shoots down a Dragonfly and blasts a Peacekeeper with its torpedoes). The client's are the Heavy Portal's panel (its E greyed without an Exophysics Engine, live with one) in `tests/commands/portals.rs`, the Warden's panel (D, Attack Ground, no Reverse) in `command_ui/interface/tests/colonists.rs` and a right-click on an aircraft or a ground unit giving an Attack in `command_ui/resolution/tests.rs`. The stat block is `defs/colonists/units/warden.rs`'s unit test.
+  Amplifier and trains it for its 50 Essence and 150 Flux, charged as 200 Space Crystals, over 15 s, refuses it with
+  199, and refunds them on a cancel and when the portal is destroyed; its stat block; ordered to attack an enemy ground
+  unit it walks up and strikes in melee, one hit a second, harder and slower than the Legionnaire (Sabre)'s; it never
+  strikes an aircraft). The client's are the Bio Portal's panel (its E greyed without an Amplifier, live with one;
+  greyed with one but 199 Space Crystals, where E gives `NO_CRYSTALS_TEXT` and its hint what it charges and what the
+  bank lacks) in `tests/commands/portals.rs` and the panel tests in `command_ui/interface/tests/colonists.rs`. The stat
+  block is `defs/colonists/units/psion.rs`'s unit test. Its golden is `colonists_psion`
+  (`crates/sim/tests/golden/colonists.rs`: a Psion trained, Disabling an enemy Raptor, a Phase Anchor and its Phase
+  Shift, a Preservation (granted its research, cast once the Disable's 50 energy has come back to 75) with orders queued
+  around it, and a melee fight). The energy tests (Disable's cost with no cooldown, Preservation's gate and cost,
+  Psionic Resonance's +50 pool, a queued Disable without energy dropped) end `crates/sim/tests/psion.rs`; the client's
+  are `command_ui/interface/tests/psion.rs`.
+- **The Warden's tests** are `crates/sim/tests/warden.rs` (in `sim_gdo_colonists`: the Heavy Portal's E needs an
+  Exophysics Engine, costs 175 Space Crystals and 50 Alloys, charged as 225 Space Crystals, over 20 s, is refused with
+  224, and a cancel refunds them; it reaches top speed and stops within a dozen frames, and its hull and its 360° turret
+  turn about 8° a frame; a torpedo hits a hovering aircraft without hurting the ground units under its burst, and a
+  flying one dodges it; a slow torpedo at a ground unit that does not home, so a moving unit sidesteps it, and blasts 48
+  su round; Attack Ground fires a torpedo at a point; none at a target inside 1 grid unit) and the golden
+  `colonists_warden` (one trained shoots down a Dragonfly and blasts a Peacekeeper with its torpedoes). The client's are
+  the Heavy Portal's panel (its E greyed without an Exophysics Engine, live with one) in `tests/commands/portals.rs`,
+  the Warden's panel (D, Attack Ground, no Reverse) in `command_ui/interface/tests/colonists.rs` and a right-click on an
+  aircraft or a ground unit giving an Attack in `command_ui/resolution/tests.rs`. The stat block is
+  `defs/colonists/units/warden.rs`'s unit test.
 - **The Shield Battery's tests** are `crates/sim/tests/shield_battery.rs` (in `sim_gdo_colonists`: the Heavy Portal's W
-  needs both a Fusion Core and a Structural Analyzer, costs 100 Space Crystals and 100 Essence over 30 s
-  (`shield_battery/cost.rs`: refused with 99 Essence, both refunded on a cancel and on the portal's destruction); its
-  energy; Overcharge on an own unit for 50 energy, +50 Shields for 20 s, and from out of range an order that drives into
-  range; the Regeneration Field adding its bonus to the Shields' regeneration of its owner's ground units and buildings
-  round it, passive, spending no energy; a Stasis Shield holding an enemy unit 8 s, refused on a building and on a unit
-  in stasis) and the golden `colonists_shield_battery` (Overcharge on a Lancer under fire, the field passive throughout,
-  then a Stasis Shield on an enemy). The client's are the Heavy Portal's panel (its W greyed with one of the two
-  buildings, live with both, greyed for want of Essence with its hint giving both prices) in
-  `tests/commands/portals.rs`, the Shield Battery's panel (R and F awaiting a unit target, D empty) in
-  `command_ui/interface/tests/colonists.rs`, and the two refusal texts in `command_ui/feedback.rs`'s tests. The stat
-  block is `defs/colonists/units/shield_battery.rs`'s unit test.
+  needs both a Fusion Core and a Structural Analyzer, costs 100 Space Crystals and 100 Essence, charged as 200 Space
+  Crystals, over 30 s (`shield_battery/cost.rs`: refused with 199, refunded on a cancel and on the portal's
+  destruction); its energy; Overcharge on an own unit for 50 energy, +50 Shields for 20 s, and from out of range an
+  order that drives into range; the Regeneration Field adding its bonus to the Shields' regeneration of its owner's
+  ground units and buildings round it, passive, spending no energy; a Stasis Shield holding an enemy unit 8 s, refused
+  on a building and on a unit in stasis) and the golden `colonists_shield_battery` (Overcharge on a Lancer under fire,
+  the field passive throughout, then a Stasis Shield on an enemy). The client's are the Heavy Portal's panel (its W
+  greyed with one of the two buildings, live with both, greyed for want of Space Crystals, its hint giving what it
+  charges and what the bank lacks) in `tests/commands/portals.rs`, the Shield Battery's panel (R and F awaiting a unit
+  target, D empty) in `command_ui/interface/tests/colonists.rs`, and the two refusal texts in `command_ui/feedback.rs`'s
+  tests. The stat block is `defs/colonists/units/shield_battery.rs`'s unit test.
 - **The Observer's tests** are `crates/sim/tests/observer.rs` (in `sim_gdo_colonists`: W refused without a Relay Array
-  and trained with one, for 75 Space Crystals over 20 s; it flies to the rally point; an enemy cannot target it; it
-  reveals a hidden enemy mine within 10 grid units and loses it on leaving). The client's are in
-  `tests/commands/portals.rs`.
+  and trained with one, for 50 Space Crystals and 50 Essence, charged as 100 Space Crystals, over 20 s; it flies to the
+  rally point; an enemy cannot target it; it reveals a hidden enemy mine within 10 grid units and loses it on leaving).
+  The client's are in `tests/commands/portals.rs`.
 - **The Transporter's tests** are `crates/sim/tests/transporter.rs` (in `sim_gdo_colonists`: E refused without a Relay
-  Array and trained with one, for 125 Space Crystals over 25 s; its 200 energy, 50 at the start, 0.75 a second; a
-  Transport of a Drone for 25, frozen 1 s, arriving beside it; a target costing 50 refused at 40 energy; two
-  Transporters transporting each other). The client's are in `tests/commands/portals.rs` (E greyed without a Relay
-  Array) and the panel tests (F starts the targeting).
+  Array and trained with one, a Fusion Core standing, for 50 Space Crystals and 100 Essence, charged as 150 Space
+  Crystals, over 25 s; its 200 energy, 50 at the start, 0.75 a second; a Transport of a Drone for 25, frozen 1 s,
+  arriving beside it; a target costing 50 refused at 40 energy; two Transporters transporting each other). The client's
+  are in `tests/commands/portals.rs` (E greyed without a Relay Array, and with one alone, without a Fusion Core) and the
+  panel tests (F starts the targeting).
   one; its empty command panel). The stat block is `defs/colonists/structures/skysling.rs`'s unit test.
 - **The Carrier's tests** are `crates/sim/tests/carrier.rs` (in `sim_gdo_colonists`: trained at the Star Portal with a Navigation Spire; Talons only, boarding it in the air from any distance, following it while it is full or in stasis; no Unload All; thrown out alive when it is destroyed). Its golden is `colonists_carrier` (`crates/sim/tests/golden/colonists.rs`: two Talons delivered aboard by the rally and two that Enter it, charged and repaired aboard in entry order, Launch Talons on a Raptor and the re-entry, a launch on a Peacekeeper that stops as it leaves sight, the Shield Regeneration Aura's gain, and the Carrier destroyed, throwing out its Talons overcharged).
-- **The Heavy Portal's tests** are `crates/sim/tests/heavy_portal.rs` (in `sim_gdo_colonists`: the Bio Portal's V needs an empty queue and costs 150 Space Crystals; during the upgrade it trains nothing and X refunds; the upgrade keeps the damage, the rally point and the place; the bank pays for one of two portals; a Heavy Portal is not warped in and trains no infantry) and the golden `colonists_heavy_portal`. The client's are in `tests/commands/portals.rs` (the Bio Portal's V live, greyed with a unit queued, sent for every selected portal; production greyed and X Cancel Upgrade during an upgrade; the Heavy Portal's panel: the Lancer's Q live and greyed without the crystals, the other vehicles Planned; the InfoPanel's `Upgrading to Heavy Portal` line). The stat block is `defs/colonists/structures/heavy_portal.rs`'s unit test.
+- **The Heavy Portal's tests** are `crates/sim/tests/heavy_portal.rs` (in `sim_gdo_colonists`: the Bio Portal's V needs
+  an empty queue and costs its 100 Alloys, charged as 100 Space Crystals; during the upgrade it trains nothing and X
+  refunds; the upgrade keeps the damage, the rally point and the place; the bank pays for one of two portals; a Heavy
+  Portal is not warped in and trains no infantry) and the golden `colonists_heavy_portal`. The client's are in
+  `tests/commands/portals.rs` (the Bio Portal's V live, greyed with a unit queued, sent for every selected portal;
+  production greyed and X Cancel Upgrade during an upgrade; the Heavy Portal's panel: the Lancer's Q live and greyed
+  without the crystals, the other vehicles Planned; the InfoPanel's `Upgrading to Heavy Portal` line). The stat block is
+  `defs/colonists/structures/heavy_portal.rs`'s unit test.
 - **The Lancer's tests** are `crates/sim/tests/lancer.rs` (in `sim_gdo_colonists`: the Heavy Portal trains it for 125
   Space Crystals over 15 s; its hit is 9, 6 and 3 at a gap of 0, 2 and 4 grid units (one less against PointArmor 1); an
   Attack on an aircraft and an Attack Ground are refused; a target outside its arc turns its hull at the HoverVehicle's

@@ -4,7 +4,7 @@
 use glam::Vec2;
 
 use super::*;
-use crate::economy::RATIO_ONE;
+use crate::economy::{Price, RATIO_ONE};
 use crate::ids::ObjectId;
 use crate::progress::Progress;
 const MIN_HP_AFTER_CANCEL: f32 = crate::tuning::construction::BUILTIN.min_hp_after_cancel;
@@ -30,25 +30,26 @@ fn object(kind: ObjectKind, transform: Option<Transform>) -> Object {
     }
 }
 
-/// `factions/colonists/economy.md > Warp In > Constructs List`: the Beacon's buildings, each with its cost and
+/// `factions/colonists/economy.md > Warp In > Constructs List`: the Beacon's buildings, each with what it charges on
+/// the built-in rules, its refined resources as Space Crystals (`ColonistsRules::refined_as_crystals`), and its
 /// WarpInTime; nothing else warps anything in.
 #[test]
 fn the_beacon_warps_in_its_buildings() {
     let list: Vec<(ObjectKind, u32, u32)> = warp_in_recipes(Beacon)
         .iter()
-        .map(|r| (r.kind, r.cost, r.frames))
+        .map(|r| (r.kind, r.price().charged().crystals, r.frames))
         .collect();
     assert_eq!(
         list,
         [
             (EgressNode, 75, 640),
             (RoboPortal, 250, 1280),
-            (BioPortal, 150, 960),
+            (BioPortal, 100, 960),
             (ObjectKind::ExophysicsEngine, 150, 1280),
             (ObjectKind::FusionCore, 150, 1280),
             (ObjectKind::RelayArray, 125, 960),
-            (ObjectKind::NavigationSpire, 150, 1280),
-            (ObjectKind::PsionicAmplifier, 200, 1600),
+            (ObjectKind::NavigationSpire, 200, 1280),
+            (ObjectKind::PsionicAmplifier, 225, 1600),
             (ObjectKind::StructuralAnalyzer, 150, 1280),
             (ObjectKind::Skysling, 150, 800),
             (ObjectKind::PlasmaTurret, 150, 800),
@@ -67,7 +68,10 @@ fn the_beacon_warps_in_its_buildings() {
 #[test]
 fn progress_counts_whole_frames_up_to_the_warp_in_time() {
     let mut t = warping(EgressNode);
-    assert_eq!((t.from, t.paid, t.progress.total), (Beacon, 75, 640));
+    assert_eq!(
+        (t.from, t.paid, t.progress.total),
+        (Beacon, Price::of_crystals(75), 640)
+    );
     assert_eq!((t.frames_done(), t.percent(), t.ratio()), (0, 0, 0.0));
     assert!(!t.advance(RATIO_ONE / 2));
     assert_eq!(t.frames_done(), 0, "half a frame isn't one");
@@ -159,7 +163,7 @@ fn damage_is_carried_through_unchanged() {
         from: ObjectKind::Drone,
         from_placement: None,
         progress: Progress::new(96),
-        paid: 0,
+        paid: Price::default(),
         load: 0,
     };
     let drone_to_beacon = (20.0, 120.0);
@@ -287,7 +291,17 @@ fn the_hash_covers_every_field() {
             },
             ..t
         },
-        Transform { paid: t.paid + 1, ..t },
+        Transform {
+            paid: t.paid.plus(Price::of_crystals(1)),
+            ..t
+        },
+        Transform {
+            paid: t.paid.plus(Price {
+                alloys: 1,
+                ..Price::default()
+            }),
+            ..t
+        },
         Transform { load: 7, ..t },
     ];
     for other in changed {
@@ -306,7 +320,7 @@ fn its_file_and_its_hash_are_as_before_the_progress() {
             elapsed: 10 * RATIO_ONE,
             total: 48,
         },
-        paid: 0,
+        paid: Price::default(),
         load: 8,
     };
     let before = r#"{"from":"Drone","from_placement":null,"progress":655360,"total":48,"paid":0,"load":8}"#;
@@ -329,4 +343,16 @@ fn its_file_and_its_hash_are_as_before_the_progress() {
         h.finish(),
         "the progress, the total, what it paid and its load"
     );
+    // A price in other banks too: every figure, in files and in the hash.
+    let refined = Transform {
+        paid: Price {
+            crystals: 100,
+            essence: 50,
+            ..Price::default()
+        },
+        ..t
+    };
+    let file = serde_json::to_string(&refined).unwrap();
+    assert!(file.contains(r#""paid":{"crystals":100,"#), "{file}");
+    assert_eq!(serde_json::from_str::<Transform>(&file).unwrap(), refined);
 }

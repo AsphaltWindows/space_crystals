@@ -11,7 +11,7 @@ const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
 /// The Junkyard of [`workshop`].
 const CS: ObjectId = ObjectId(1);
 const PRICE: u32 = 150;
-const FRAMES: Tick = sc_sim::units::secs(30.0);
+const FRAMES: Tick = sc_sim::units::secs(10.0);
 /// The Hand of Heaven's MaxHP (`factions/cults/units/hand_of_heaven.md > Placeholder stats`).
 const MAX_HP: f32 = 240.0;
 /// The middle of [`workshop`]'s Junkyard's exit side, C, facing west.
@@ -104,7 +104,7 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
 }
 
 #[test]
-fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_960_ticks_later() {
+fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_320_ticks_later() {
     let (mut t, order) = workshop(4);
     let unit_control = t.sim().unit_control(P1);
     let start = t.sim().tick() + 1;
@@ -123,7 +123,7 @@ fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_960_ticks_later
     assert_eq!(produced(&t), [], "training");
     t.step();
     let out = start + FRAMES - 1;
-    assert_eq!(produced(&t), [(out, order[0])], "30 seconds, the command's first");
+    assert_eq!(produced(&t), [(out, order[0])], "10 seconds, the command's first");
     let hand = t.sim().object(order[0]).expect("out");
     assert_eq!((hand.kind, hand.hp, hand.pos), (HAND, Some(MAX_HP), EXIT));
     assert!(

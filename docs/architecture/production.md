@@ -30,12 +30,13 @@ Portals > Portal Exits (energy doorway)`).
   an Altar's `Augment { kind, from, order }` and `ReleaseOf { kind, from }`, of a unit of a type
   and a kind, and a Temple's `Research(tech)`; the gate's rules are in *Commands, events
   and replays*.
-- **Costs**: a unit's Space Crystals are paid when it is queued, and only they and room in the queue are checked then.
-  Its army cost (Unit Control, Beacon Capacity; see *Economy*) is taken when its production starts (which replaces the
-  design's reservation at queue time, for every faction): no `Reject` or `Refusal` is about the army cap. Cancelling
-  refunds in full (`Refund::Full`) and takes the last entry, a unit waiting for room included. When a producer leaves
-  the game, destroyed or removed, `Sim::remove_objects` refunds its whole queue the same way, a finished unit waiting
-  inside included (`Sim::refund_production`); of the cap it frees only what its unit in production took.
+- **Costs**: a unit's price (*Economy > Prices*: its Space Crystals and any other resource) is paid when it is queued,
+  and only it and room in the queue are checked then. Its army cost (Unit Control, Beacon Capacity; see *Economy*) is
+  taken when its production starts (which replaces the design's reservation at queue time, for every faction): no
+  `Reject` or `Refusal` is about the army cap. Cancelling refunds in full (`Refund::Full`) and takes the last entry, a
+  unit waiting for room included. When a producer leaves the game, destroyed or removed, `Sim::remove_objects` refunds
+  its whole queue the same way, a finished unit waiting inside included (`Sim::refund_production`); of the cap it frees
+  only what its unit in production took.
 - **Group production**: a `Train` to several producers serves them by the work they have
   queued, least first (`Production::remaining_work`: remaining production time, a placeholder reading), ties by
   id, each check counting what the ones before it took, until the crystal check fails (the army cap plays no
@@ -386,17 +387,18 @@ Portals > Portal Exits (energy doorway)`).
   turns neutral: `economy::defeat::keeps`, stored as `Object::kept_research`, whose research it is, hashed only while
   set; `core/game_rules.md > On Defeat`) **on its production queue**, as the design has it, not a second one:
   `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's full refund of the last entry, a
-  destroyed Temple's refund of every entry and the evacuation of its staff, all the queue engine's, Supplies included
-  (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the
-  building (`Sim::staff`: held and not on its way out; the progress grows with the staff, stops when it is empty and
-  does not decay), exact in integers: Level 1's 1920 frames take 640 with three Recruits; a type that holds no one would
-  research at one a frame. **The gate** (`Sim::plan_research`), in the design's order: `CannotResearch` where none of
-  the producers offers it, `Researched`, `ResearchUnderWay` (queued or in progress at any of the player's structures,
-  `Sim::research_site`), `RequiresTech(previous)` until the previous level has **completed**, `Requires(Cathedral)` for
-  Level 2, checked as it is queued and never again, then the Temple with room in its queue and the least work (order,
-  ties by id), `QueueFull`, `InsufficientCrystals`, `InsufficientSupplies`. **The checks** of a tuned table
-  (`Ruleset::check`, `tech_bounds`; `core/tech_and_research.md > Research Prerequisites`): a tech's `line` is the line
-  that lists it, its `level` its place there, its `requires` the previous level, and a structure type offers it; its
+  destroyed Temple's refund of every entry and the evacuation of its staff, all the queue engine's, every resource of
+  its price included (`QueueEntry::price`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each
+  unit staffing the building (`Sim::staff`: held and not on its way out; the progress grows with the staff, stops when
+  it is empty and does not decay), exact in integers: Level 1's 1920 frames take 640 with three Recruits; a type that
+  holds no one would research at one a frame. **The gate** (`Sim::plan_research`), in the design's order:
+  `CannotResearch` where none of the producers offers it, `Researched`, `ResearchUnderWay` (queued or in progress at any
+  of the player's structures, `Sim::research_site`), `RequiresTech(previous)` until the previous level has
+  **completed**, `Requires(Cathedral)` for Level 2, checked as it is queued and never again, then the Temple with room
+  in its queue and the least work (order, ties by id), `QueueFull`, then the first bank short of its price
+  (`Reject::insufficient`). **The checks** of a tuned table (`Ruleset::check`, `tech_bounds`;
+  `core/tech_and_research.md > Research Prerequisites`): a tech's `line` is the line that lists it, its `level` its
+  place there, its `requires` the previous level, and a structure type offers it; its
   frames at most `LONGEST_RECIPE`; an effect's `Ratio` has nonzero terms and its kinds do its job (`Job::done_by`: a
   repair price, a repairer). A Temple has no rally point: `SetRally` leaves research structures out (`NoProducers` for a
   Temple alone), and its staff step out of C and stop (**Placeholder**). **Completion**, in the producers' step
@@ -433,23 +435,23 @@ Portals > Portal Exits (energy doorway)`).
   (which press each toggle gates), the client's panel in `command_ui/interface/tests.rs`.
 - **Upgrades in place** (`stage_upgrade.rs`, `sim/stage_upgrades.rs`; `factions/colonists/structures/README.md > Portal
   Upgrade Line > Upgrading a portal`): a structure type with `StructureDef::upgrade` (a `Recipe`: the kind it becomes,
-  its Space Crystals and Supplies, its frames and its required types; the Bio Portal's, to the Heavy Portal, is the first) takes
+  its price, its frames and its required types; the Bio Portal's, to the Heavy Portal, is the first) takes
   `Command::Upgrade { objects, command }`, `UpgradeCommand::Start` (V) or `Cancel` (X). **The gate**
-  (`Sim::check_stage_upgrade`): the player's objects with an upgrade (`NoUpgrade` for none); a Start goes in id order
-  to each finished (`NotFinished`), not upgrading (`Upgrading`), with an empty build queue (`QueueNotEmpty`) and its
-  required types owned (`Requires`), while the bank pays, each counting the ones before it (`InsufficientCrystals`,
-  `InsufficientSupplies`, given when none starts and one could have with more), as group production; a Cancel to each
-  that upgrades (`NotUpgrading`). Paid when ordered, the upgrade is `Object::stage_upgrade` (`StageUpgrade`: the
-  target, its `Progress` and what was paid; saved and hashed under tag 40 only while set; `Sim::stage_upgrade` for the
-  progress bar). **During it** the building stays its kind; `check_production` leaves it out of every production
-  command but `SetRally` (`Upgrading` when all the producers upgrade), so its queue stays empty. Its frames run one a
-  tick in `Sim::step_upgrades`, the Tunnels' pass. **Completion** (`Sim::complete_stage_upgrade`): `Sim::change_kind`
-  on the same placement, the HP and Shields moved with their maxima (`transform::follow_max`), the rally point kept.
-  X refunds what was paid; a building destroyed mid-upgrade takes it with it, unrefunded. `SimEvent::StageUpgradeStarted`,
-  `StageUpgradeCompleted` (after its `KindChanged`) and `StageUpgradeCancelled` say so. **The panel** is generic, driven by
-  the def: `PanelCommand::Upgrade(kind)` in V (slot 11) for a producer whose def has an upgrade, greyed by the gate's
-  probe, and `PanelCommand::CancelUpgrade`, which takes X's place (`Conditions::upgrading`) while the building
-  upgrades; the InfoPanel shows `upgrade_line`. Tests:
+  (`Sim::check_stage_upgrade`): the player's objects with an upgrade (`NoUpgrade` for none); a Start goes in id order to
+  each finished (`NotFinished`), not upgrading (`Upgrading`), with an empty build queue (`QueueNotEmpty`) and its
+  required types owned (`Requires`), while the banks pay its price (*Economy > Prices*), each counting the ones before
+  it (`Reject::insufficient`: the first bank short, given when none starts and one could have with more), as group
+  production; a Cancel to each that upgrades (`NotUpgrading`). Paid when ordered, the upgrade is `Object::stage_upgrade`
+  (`StageUpgrade`: the target, its `Progress` and what was paid; saved and hashed under tag 40 only while set;
+  `Sim::stage_upgrade` for the progress bar). **During it** the building stays its kind; `check_production` leaves it
+  out of every production command but `SetRally` (`Upgrading` when all the producers upgrade), so its queue stays empty.
+  Its frames run one a tick in `Sim::step_upgrades`, the Tunnels' pass. **Completion** (`Sim::complete_stage_upgrade`):
+  `Sim::change_kind` on the same placement, the HP and Shields moved with their maxima (`transform::follow_max`), the
+  rally point kept. X refunds what was paid; a building destroyed mid-upgrade takes it with it, unrefunded.
+  `SimEvent::StageUpgradeStarted`, `StageUpgradeCompleted` (after its `KindChanged`) and `StageUpgradeCancelled` say so.
+  **The panel** is generic, driven by the def: `PanelCommand::Upgrade(kind)` in V (slot 11) for a producer whose def has
+  an upgrade, greyed by the gate's probe, and `PanelCommand::CancelUpgrade`, which takes X's place
+  (`Conditions::upgrading`) while the building upgrades; the InfoPanel shows `upgrade_line`. Tests:
   `sim/stage_upgrades/tests.rs`, with stand-in defs.
 - **The exit doorways** (`production::ExitDoor`, the one geometry for the release, the movement step and the
   invariants; `ExitDoor::of` reads the building's `ProductionDef::exits`, an `ExitRule`, against its sides as

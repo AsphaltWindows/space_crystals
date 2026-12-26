@@ -19,6 +19,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{ObjectKind, Recipe};
+use crate::economy::Price;
 use crate::hash::{StateHash, StateHasher};
 use crate::progress::Progress;
 use crate::sim::capabilities as cap;
@@ -29,10 +30,8 @@ use crate::sim::capabilities as cap;
 pub struct StageUpgrade {
     pub to: ObjectKind,
     pub progress: Progress,
-    /// Space Crystals paid.
-    pub crystals: u32,
-    /// Supplies paid.
-    pub supplies: u32,
+    /// What its owner paid, its recipe's price as charged (`Recipe::price`, `Price::charged`).
+    pub paid: Price,
 }
 
 impl StageUpgrade {
@@ -41,8 +40,7 @@ impl StageUpgrade {
         StageUpgrade {
             to: recipe.kind,
             progress: Progress::new(recipe.frames),
-            crystals: recipe.cost,
-            supplies: recipe.supplies,
+            paid: recipe.price().charged(),
         }
     }
 }
@@ -51,8 +49,16 @@ impl StateHash for StageUpgrade {
     fn hash(&self, h: &mut StateHasher) {
         self.to.hash(h);
         self.progress.hash(h);
-        self.crystals.hash(h);
-        self.supplies.hash(h);
+        // Its Space Crystals and Supplies alone while it paid nothing else, so that such a price hashes as the goldens
+        // have it; the other banks follow once any is paid.
+        let paid = self.paid;
+        paid.crystals.hash(h);
+        paid.supplies.hash(h);
+        if (paid.flux, paid.alloys, paid.essence) != (0, 0, 0) {
+            for figure in [paid.flux, paid.alloys, paid.essence] {
+                figure.hash(h);
+            }
+        }
     }
 }
 

@@ -92,6 +92,21 @@ pub struct Banks {
     pub flux: u32,
 }
 
+impl Banks {
+    /// The banks once `price` is paid out of them, each saturating at 0: a purse as the check of a command that buys
+    /// several things counts it down, each purchase after the ones before it.
+    #[must_use]
+    pub fn less(self, price: Price) -> Banks {
+        Banks {
+            crystals: self.crystals.saturating_sub(price.crystals),
+            supplies: self.supplies.saturating_sub(price.supplies),
+            alloys: self.alloys.saturating_sub(price.alloys),
+            essence: self.essence.saturating_sub(price.essence),
+            flux: self.flux.saturating_sub(price.flux),
+        }
+    }
+}
+
 impl Player {
     /// A player of `faction` as a game starts them: in the game, their Space Crystals and Supplies at the faction's
     /// Starting Conditions (`factions/gdo/economy.md > Starting Conditions`, `factions/colonists/economy.md >

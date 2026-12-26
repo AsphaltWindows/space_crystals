@@ -25,6 +25,11 @@ crate::tuning::tunables! {
     /// `factions/colonists/economy.md > Beacon > BeaconCapacity provided - 5`, which every Colonists building provides
     /// (`> Warp In > Beacon Capacity Retention`; `economy::army`).
     beacon_capacity_per_building: u32 = 5,
+
+    /// `factions/colonists/overview.md > ColonistResources` (Interim, for testing): while on, every Alloys, Essence and
+    /// Flux amount of a cost is charged as as many Space Crystals, where it is paid, checked, refunded and shown
+    /// (`economy::Price::charged`); the defs keep the designed costs, which apply once it is off.
+    refined_as_crystals: bool = true,
 }
 
 #[cfg(test)]

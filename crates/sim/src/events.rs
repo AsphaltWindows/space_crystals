@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::AugmentOrder;
 use crate::defs::{AreaAbility, ObjectKind, Resource, Tech};
-use crate::economy::ArmyResource;
+use crate::economy::{ArmyResource, Price};
 use crate::ids::{ObjectId, PlayerId};
 use crate::orders::OrderKind;
 use crate::placement::PlacementCheck;
@@ -192,13 +192,13 @@ pub enum SimEvent {
         id: ObjectId,
         kind: ObjectKind,
     },
-    /// Object `id` gave up transforming into a `kind` by a command, and `refund` Space Crystals went back to its
-    /// owner (`factions/colonists/economy.md > Warp In > Cancel Warp In`). Its `KindChanged` back
+    /// Object `id` gave up transforming into a `kind` by a command, and `refund` went back to its owner, in every
+    /// resource it paid (`factions/colonists/economy.md > Warp In > Cancel Warp In`). Its `KindChanged` back
     /// to what it was follows.
     TransformCancelled {
         id: ObjectId,
         kind: ObjectKind,
-        refund: u32,
+        refund: Price,
     },
     /// Drone `drone`'s Deploy failed at the end of its walk (`factions/colonists/economy.md > Beacon Deployment >
     /// Placement`; `crate::deploy`): the Beacon was to go on the footprint whose top-left tile is `origin`.
@@ -577,13 +577,12 @@ pub enum SimEvent {
         id: ObjectId,
         kind: ObjectKind,
     },
-    /// Building `id`'s upgrade to a `to` was cancelled (its X), and its owner got back what it paid: `crystals` Space
-    /// Crystals and `supplies` Supplies.
+    /// Building `id`'s upgrade to a `to` was cancelled (its X), and its owner got back what it paid, `refund`, in
+    /// every resource it paid.
     StageUpgradeCancelled {
         id: ObjectId,
         to: ObjectKind,
-        crystals: u32,
-        supplies: u32,
+        refund: Price,
     },
     /// `caster` cast its targeted unit cast whose effect is `spell` on `target`, and paid it (`sim/cast_on.rs`).
     CastOn {

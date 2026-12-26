@@ -330,7 +330,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             SimEvent::TransformCancelled {
                 id: TUNNEL,
                 kind: ObjectKind::Tunnel,
-                refund,
+                refund: sc_sim::economy::Price::of_crystals(refund),
             },
             [W, N, N, N],
         ),
@@ -491,8 +491,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             SimEvent::StageUpgradeCancelled {
                 id: TUNNEL,
                 to: ObjectKind::Factory,
-                crystals: 150,
-                supplies: 0,
+                refund: sc_sim::economy::Price::of_crystals(150),
             },
             [W, N, N, N],
         ),

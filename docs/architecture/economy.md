@@ -10,17 +10,29 @@ GDOResources`; `factions/gdo/economy.md`; `factions/colonists/overview.md > Colo
 section of its own.
 
 - **Banks** are the only resources stored: `Player::crystals` and `Player::supplies`, and the Colonists' refined banks
-  `Player::alloys`, `essence` and `flux` (a Warden costs Alloys, `Recipe::alloys`, and a Shield Battery Essence,
-  `Recipe::essence`, paid and refunded as a Psion's Flux is; nothing earns them yet). All are `u32`, hashed, and
-  `#[serde(default)]` so that older states load. A game starts them at the player's faction's Starting Conditions
-  (`Player::starting`; `StartingConditions`; see *Sim scenarios and tests*): a GDO or Colonists player's at 100 Space
-  Crystals and the rest at 0, a Syndicate player's at 100 Space Crystals and 1 Supply, a Cults player's all at 0.
-  `DebugCommand::SetResources` sets all five (`Player::set_banks`; the refined ones `serde(default)` in command files
+  `Player::alloys`, `essence` and `flux` (costs in them are *Prices* below; nothing earns them yet). All are `u32`,
+  hashed, and `#[serde(default)]` so that older states load. A game starts them at the player's faction's Starting
+  Conditions (`Player::starting`; `StartingConditions`; see *Sim scenarios and tests*): a GDO or Colonists player's at
+  100 Space Crystals and the rest at 0, a Syndicate player's at 100 Space Crystals and 1 Supply, a Cults player's all at
+  0. `DebugCommand::SetResources` sets all five (`Player::set_banks`; the refined ones `serde(default)` in command files
   too), and `Player::banks` reads them as one `Banks`. Pay with `Player::spend_crystals`, which refuses when the bank is
   short and leaves it as it was; credit with `Player::credit_crystals`, which saturates (only a debug command fills a
   bank that far, and input never panics the sim). Every refund goes through `economy::Refund` (`Full`, or `Ready`: 75 %
   rounded down). Supplies pay for an Agent's Tunnel (*Agent-built Tunnels* below: `Player::spend_supplies`,
   `credit_supplies`); nothing else costs them yet.
+- **Prices** (`economy::Price`: Space Crystals, Supplies, Flux, Alloys, Essence and Recruits): a cost in several
+  resources (a `Recipe`'s `cost`, `supplies`, `flux`, `alloys` and `essence`, `Recipe::price`; a technology's,
+  `economy::price::tech_price`) is paid all or none (`Player::pay`), each bank deducted. The gate refuses it with the
+  first bank short (`Price::shortfall` against `Player::purse`, `Reject::insufficient`: Space Crystals, Supplies, Flux,
+  Alloys, Essence), group production counting what the ones before it took (`Banks::less`), and a refund gives back each
+  figure (`Refund::of_price`: for `Ready`, 75 % of each rounded down). The Colonists' designed costs in Alloys, Essence
+  and Flux stay in their defs; while `ColonistsRules::refined_as_crystals` is on, as the built-in rules have it
+  (`factions/colonists/overview.md > ColonistResources`), every price is charged with them as Space Crystals
+  (`Price::charged`, `Price::folded`) wherever it is paid, checked, refunded or shown (the client's `Conditions`), and a
+  Warp In or a stage upgrade keeps what it charged (`Transform::paid`, `StageUpgrade::paid`; a `Transform`'s saved as
+  one number while it is Space Crystals alone), so that its refund follows it. Tests: `economy::price`'s,
+  `tests/colonist_costs.rs` (the charges on the built-in rules) and the `rules` program's `refined_costs.rs` (the
+  designed costs, the switch off).
 - **Power and the army caps are derived** from the objects whenever they are asked for, never stored, so they can't
   drift. `Sim::power(player)` is a `PowerSummary`: `generated` and `consumed`, the HUD's used / available.
   `Sim::army_cap(player)` is an `ArmyCap { resource, used, available }` for the player's faction (`economy/army.rs`;

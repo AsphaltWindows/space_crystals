@@ -52,7 +52,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::HandOfHeaven,
                     cost: 150,
-                    frames: secs(30.0),
+                    frames: secs(10.0),
                     requires: &[],
                     supplies: 0,
                     flux: 0,
@@ -160,7 +160,7 @@ mod tests {
                 Recipe {
                     kind: ObjectKind::HandOfHeaven,
                     cost: 150,
-                    frames: 960,
+                    frames: 320,
                     requires: &[],
                     supplies: 0,
                     flux: 0,

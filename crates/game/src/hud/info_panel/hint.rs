@@ -7,12 +7,15 @@
 //! `W: Build Tunnel (2 Supplies)` (`crate::command_ui::PanelSlot::price`), the placeholder for its tooltip, as a
 //! Recruit's does in its resource, `W: Build Storage (100 Space Crystals)`, and so does a Tunnel's Upgrade,
 //! `Q: Upgrade Tunnel (2 Supplies)`, and a pool building's training, `W: Build Hand of Heaven (150 Space Crystals)` or
-//! `E: Build Prayer-mobile (125 Space Crystals)` on the Junkyard's, and a producer's,
-//! `E: Train Psion (50 Space Crystals + 150 Flux)` on the Bio Portal's.
+//! `E: Build Prayer-mobile (125 Space Crystals)` on the Junkyard's, and a producer's, `E: Train Psion (200 Space
+//! Crystals)` on the Bio Portal's, as it is charged (its Essence and Flux as Space Crystals while
+//! `sc_sim::defs::ColonistsRules::refined_as_crystals` is on, else `150 Flux + 50 Essence`), and every resource the
+//! player's banks lack of it, `E: Train Transporter (150 Space Crystals; not enough Space Crystals)`.
 
 use bevy::prelude::*;
 use sc_sim::construction::site::BuildPrice;
 use sc_sim::defs::Resource;
+use sc_sim::economy::Price;
 
 use super::super::command_panel::CommandPanelView;
 use super::super::layout::CommandGrid;
@@ -40,13 +43,18 @@ pub(in crate::hud) fn spawn(panel: &mut ChildSpawnerCommands) {
 }
 
 /// What the hint says of `slot` of `panel`, whose hotkeys are `hotkeys` (row by row from the top left): its hotkey
-/// and its full name (`Panel::name`), or the name alone for an unbound slot, and its price if it has one; `None` for
-/// an empty slot.
+/// and its full name (`Panel::name`), or the name alone for an unbound slot, and its price if it has one, with every
+/// resource the player's banks lack of it (`crate::command_ui::PanelSlot::lacking`); `None` for an empty slot.
 pub fn hint(panel: &Panel, hotkeys: &[String], slot: CommandSlot) -> Option<String> {
     let name = panel.name(slot)?;
-    let name = match panel.get(slot).and_then(|shown| shown.price) {
-        Some(price) => format!("{name} ({})", price_text(price)),
-        None => name,
+    let shown = panel.get(slot);
+    let name = match (
+        shown.and_then(|shown| shown.price),
+        shown.and_then(|shown| shown.lacking),
+    ) {
+        (Some(price), Some(lacking)) => format!("{name} ({}; not enough {})", price_text(price), lacking_text(lacking)),
+        (Some(price), None) => format!("{name} ({})", price_text(price)),
+        (None, _) => name,
     };
     Some(match hotkeys.get(slot_index(slot)).filter(|key| !key.is_empty()) {
         Some(key) => format!("{key}: {name}"),
@@ -55,29 +63,54 @@ pub fn hint(panel: &Panel, hotkeys: &[String], slot: CommandSlot) -> Option<Stri
 }
 
 /// A price in its resources, as the design counts them: Supplies, Space Crystals, and the Flux, Alloys and Essence
-/// on top of them.
+/// on top of them. Its Space Crystals are left out at 0 when it takes another resource: a Psion's `150 Flux + 50
+/// Essence`.
 fn price_text(price: BuildPrice) -> String {
     let main = match (price.resource, price.amount) {
         (Resource::Supplies, 1) => "1 Supply".into(),
         (Resource::Supplies, amount) => format!("{amount} Supplies"),
         (Resource::Crystals, amount) => format!("{amount} Space Crystals"),
     };
-    let main = match price.plus_supplies {
-        0 => main,
-        1 => format!("{main} + 1 Supply"),
-        supplies => format!("{main} + {supplies} Supplies"),
+    let supplies = match price.plus_supplies {
+        0 => None,
+        1 => Some("1 Supply".to_string()),
+        supplies => Some(format!("{supplies} Supplies")),
     };
-    let main = match price.plus_flux {
-        0 => main,
-        flux => format!("{main} + {flux} Flux"),
-    };
-    let main = match price.plus_alloys {
-        0 => main,
-        alloys => format!("{main} + {alloys} Alloys"),
-    };
-    match price.plus_essence {
-        0 => main,
-        essence => format!("{main} + {essence} Essence"),
+    let refined = [
+        (price.plus_flux, "Flux"),
+        (price.plus_alloys, "Alloys"),
+        (price.plus_essence, "Essence"),
+    ];
+    let plus: Vec<String> = (supplies.into_iter())
+        .chain(
+            (refined.into_iter())
+                .filter(|&(amount, _)| amount > 0)
+                .map(|(amount, name)| format!("{amount} {name}")),
+        )
+        .collect();
+    let free_crystals = price.resource == Resource::Crystals && price.amount == 0 && !plus.is_empty();
+    let parts: Vec<String> = (!free_crystals).then_some(main).into_iter().chain(plus).collect();
+    parts.join(" + ")
+}
+
+/// The resources of `lacking` the banks are short of, as a price names them: `Space Crystals and Essence`, `Space
+/// Crystals, Flux and Alloys`.
+fn lacking_text(lacking: Price) -> String {
+    let names = [
+        (lacking.supplies, "Supplies"),
+        (lacking.crystals, "Space Crystals"),
+        (lacking.flux, "Flux"),
+        (lacking.alloys, "Alloys"),
+        (lacking.essence, "Essence"),
+    ];
+    let names: Vec<&str> = (names.into_iter())
+        .filter(|&(short, _)| short > 0)
+        .map(|(_, name)| name)
+        .collect();
+    match names.split_last() {
+        Some((last, [])) => (*last).to_string(),
+        Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+        None => String::new(),
     }
 }
 
@@ -437,5 +470,28 @@ mod tests {
         for (said, expected) in cases {
             assert_eq!(said, expected);
         }
+    }
+
+    /// A price in several resources names each, its Space Crystals left out at 0 when it takes another: the designed
+    /// costs, which the built-in rules charge as Space Crystals (`sc_sim::defs::ColonistsRules::refined_as_crystals`).
+    /// The resources the banks lack are named as a price names them.
+    #[test]
+    fn a_price_names_each_of_its_resources_and_each_one_lacking() {
+        let price = |crystals, flux, alloys, essence| Price {
+            crystals,
+            flux,
+            alloys,
+            essence,
+            ..Price::default()
+        };
+        let text =
+            |crystals, flux, alloys, essence| price_text(BuildPrice::of_price(price(crystals, flux, alloys, essence)));
+        assert_eq!(text(100, 75, 0, 50), "100 Space Crystals + 75 Flux + 50 Essence");
+        assert_eq!(text(0, 150, 0, 50), "150 Flux + 50 Essence");
+        assert_eq!(text(100, 50, 50, 0), "100 Space Crystals + 50 Flux + 50 Alloys");
+        assert_eq!(text(200, 0, 0, 0), "200 Space Crystals");
+        assert_eq!(lacking_text(price(0, 0, 0, 1)), "Essence");
+        assert_eq!(lacking_text(price(5, 0, 0, 1)), "Space Crystals and Essence");
+        assert_eq!(lacking_text(price(5, 1, 1, 0)), "Space Crystals, Flux and Alloys");
     }
 }

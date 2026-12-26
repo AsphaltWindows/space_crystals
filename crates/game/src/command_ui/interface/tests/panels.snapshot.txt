@@ -103,7 +103,7 @@ DefaultState
 BuildMenu(Basic)
   Q WarpIn(EgressNode) [EN] "Warp In Egress Node" Common -> AwaitWarpIn(EgressNode)
   W WarpIn(RoboPortal) [RP] "Warp In Robo Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
-  E WarpIn(BioPortal) [BP] "Warp In Bio Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  E WarpIn(BioPortal) [BP] "Warp In Bio Portal" Common -> AwaitWarpIn(BioPortal)
   A Planned(AlloyFurnace) [AF] "Warp In Alloy Furnace" Unavailable why=NotYet -> Nothing
   S Planned(EssenceRefinery) [ER] "Warp In Essence Refinery" Unavailable why=NotYet -> Nothing
   D Planned(FluxReactor) [FR] "Warp In Flux Reactor" Unavailable why=NotYet -> Nothing
@@ -141,7 +141,7 @@ DefaultState
   E Train(Psion) [PSI] "Train Psion" Disabled why=Refused(Requires(PsionicAmplifier)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
-  V Upgrade(HeavyPortal) [Upgr.] "Upgrade to Heavy Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  V Upgrade(HeavyPortal) [Upgr.] "Upgrade to Heavy Portal" Common -> Upgrade(Upgrade(HeavyPortal), Start)
   offers [Train(SabreLegionnaire), Train(SlingerMissile), Train(Psion), CancelProduction, SetRallyPoint, Upgrade(HeavyPortal), CancelUpgrade]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
@@ -1179,7 +1179,7 @@ DefaultState
   R Train(Demolisher) [DM] "Train Demolisher" Disabled why=Refused(Requires(StructuralAnalyzer)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
-  V Upgrade(StarPortal) [Upgr.] "Upgrade to Star Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  V Upgrade(StarPortal) [Upgr.] "Upgrade to Star Portal" Common -> Upgrade(Upgrade(StarPortal), Start)
   offers [Train(Lancer), Train(Demolisher), Train(Warden), Train(ShieldBattery), CancelProduction, SetRallyPoint, Upgrade(StarPortal), CancelUpgrade]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 

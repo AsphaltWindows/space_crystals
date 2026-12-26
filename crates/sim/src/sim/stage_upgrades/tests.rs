@@ -252,7 +252,7 @@ fn the_gate_refuses_with_its_reasons() {
         from: ObjectKind::Beacon,
         from_placement: None,
         progress: Progress::new(10),
-        paid: 0,
+        paid: crate::economy::Price::default(),
         load: 0,
     });
     assert_eq!(game.validate(upgrade(&[portal])), Err(Reject::NotFinished(portal)));

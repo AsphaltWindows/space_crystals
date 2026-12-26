@@ -716,19 +716,20 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
     }
 }
 
-/// Only a producer's Produces list pays a recipe's Flux (`Recipe::flux`) or Essence (`Recipe::essence`): a
-/// construction, a Warp In, a stage upgrade or a deploy priced in either would go ahead without it, so none is.
+/// A producer's Produces list, a Beacon's Warp In list and a stage upgrade pay a recipe's every resource
+/// (`Recipe::price`); a constructor's Constructs list and a deploy pay its Space Crystals alone: one of theirs priced
+/// in Flux, Alloys or Essence would go ahead without them, so none is.
 #[test]
-fn only_a_producers_recipes_price_flux() {
+fn only_paid_recipes_price_refined_resources() {
     for &kind in ObjectKind::ALL {
         let def = kind.def();
         let structure = def.structure.as_ref();
-        let unpaid = structure
-            .into_iter()
-            .flat_map(|s| s.constructs.iter().chain(s.warp_in).chain(&s.upgrade))
+        let unpaid = (structure.into_iter())
+            .flat_map(|s| s.constructs.iter())
             .chain(def.unit.as_ref().and_then(|unit| unit.deploy.as_ref()));
         for recipe in unpaid {
-            assert_eq!((recipe.flux, recipe.essence), (0, 0), "{}: {recipe:?}", def.name);
+            let refined = (recipe.flux, recipe.alloys, recipe.essence);
+            assert_eq!(refined, (0, 0, 0), "{}: {recipe:?}", def.name);
         }
     }
 }

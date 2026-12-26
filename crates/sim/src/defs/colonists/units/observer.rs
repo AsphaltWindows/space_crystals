@@ -57,13 +57,13 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
 /// stand.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Observer,
-    cost: 75,
+    cost: 50,
     frames: secs(20.0),
     requires: &[ObjectKind::RelayArray],
     supplies: 0,
     flux: 0,
     alloys: 0,
-    essence: 0,
+    essence: 50,
 };
 
 #[cfg(test)]
@@ -92,8 +92,9 @@ mod tests {
             (UnitBase::HoverCraft, None, Some(1), Some(40.0))
         );
         assert_eq!(
-            (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (75, 640, &[ObjectKind::RelayArray][..])
+            (RECIPE.cost, RECIPE.essence, RECIPE.frames, RECIPE.requires),
+            (50, 50, 640, &[ObjectKind::RelayArray][..])
         );
+        assert_eq!((RECIPE.supplies, RECIPE.flux, RECIPE.alloys), (0, 0, 0));
     }
 }

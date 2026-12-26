@@ -101,17 +101,39 @@ impl BuildPrice {
         }
     }
 
-    /// A unit's price by its `recipe`: its Space Crystals, Supplies, Flux, Alloys and Essence (`Recipe::cost`,
-    /// `Recipe::supplies`, `Recipe::flux`, `Recipe::alloys`, `Recipe::essence`), which queuing it takes
-    /// (`sim/producers.rs`).
-    pub const fn of_recipe(recipe: &Recipe) -> Self {
+    /// A unit's, a Warp In's or a stage upgrade's price by its `recipe`: its Space Crystals, Supplies, Flux, Alloys
+    /// and Essence as charged (`Recipe::price`, `Price::charged`), which queuing it, starting it or ordering it takes
+    /// (`sim/producers.rs`, `sim/transform.rs`, `sim/stage_upgrades.rs`).
+    pub fn of_recipe(recipe: &Recipe) -> Self {
+        Self::of_price(recipe.price().charged())
+    }
+
+    /// A `price` in several resources, its Space Crystals first and the others on top of them: a technology's
+    /// (`economy::price::tech_price`) or a recipe's ([`BuildPrice::of_recipe`]). Its Recruits aren't shown.
+    pub const fn of_price(price: Price) -> Self {
         Self {
             resource: Resource::Crystals,
-            amount: recipe.cost,
-            plus_supplies: recipe.supplies,
-            plus_flux: recipe.flux,
-            plus_alloys: recipe.alloys,
-            plus_essence: recipe.essence,
+            amount: price.crystals,
+            plus_supplies: price.supplies,
+            plus_flux: price.flux,
+            plus_alloys: price.alloys,
+            plus_essence: price.essence,
+        }
+    }
+
+    /// Every resource of it at once: its amount in its resource and the amounts on top of it.
+    pub const fn total(self) -> Price {
+        let (crystals, supplies) = match self.resource {
+            Resource::Crystals => (self.amount, self.plus_supplies),
+            Resource::Supplies => (0, self.amount + self.plus_supplies),
+        };
+        Price {
+            crystals,
+            supplies,
+            flux: self.plus_flux,
+            alloys: self.plus_alloys,
+            essence: self.plus_essence,
+            recruits: 0,
         }
     }
 

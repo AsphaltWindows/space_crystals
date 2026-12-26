@@ -45,6 +45,7 @@ use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{ObjectKind, Recipe};
+use crate::economy::Price;
 use crate::hash::{StateHash, StateHasher};
 use crate::object::{Object, Placement};
 use crate::progress::Progress;
@@ -65,14 +66,48 @@ pub struct Transform {
     /// [`Progress`].
     #[serde(flatten)]
     pub progress: Progress,
-    /// The Space Crystals it paid when it started, of which a cancel refunds 75% (`factions/colonists/economy.md >
-    /// Cancel Warp In`).
-    pub paid: u32,
+    /// What it paid when it started, its recipe's price as charged (`Recipe::price`, `Price::charged`), in every bank
+    /// that charges, of which a cancel refunds 75% of each (`factions/colonists/economy.md > Cancel Warp In`). In files
+    /// one number while it paid Space Crystals alone ([`SavedPaid`]).
+    #[serde(with = "saved_paid")]
+    pub paid: Price,
     /// The load the Drone of a deployment carried as it began (`factions/colonists/economy.md > Beacon Deployment >
     /// Deploying with a load`; `crate::deploy`): kept for a cancel, lost at completion. 0 for a Warp In. Optional in
     /// files.
     #[serde(default)]
     pub load: u32,
+}
+
+/// What a transformation paid as a file has it: its Space Crystals as one number while it paid nothing else, as the
+/// files of transformations paid in Space Crystals have it, else every figure.
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum SavedPaid {
+    Crystals(u32),
+    Price(Price),
+}
+
+/// `Transform::paid` in files ([`SavedPaid`]).
+mod saved_paid {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    use super::{Price, SavedPaid};
+
+    pub(super) fn serialize<S: Serializer>(paid: &Price, s: S) -> Result<S::Ok, S::Error> {
+        let saved = if Price::of_crystals(paid.crystals) == *paid {
+            SavedPaid::Crystals(paid.crystals)
+        } else {
+            SavedPaid::Price(*paid)
+        };
+        saved.serialize(s)
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Price, D::Error> {
+        Ok(match SavedPaid::deserialize(d)? {
+            SavedPaid::Crystals(crystals) => Price::of_crystals(crystals),
+            SavedPaid::Price(price) => price,
+        })
+    }
 }
 
 impl Transform {
@@ -83,7 +118,7 @@ impl Transform {
             from,
             from_placement,
             progress: Progress::new(recipe.frames),
-            paid: recipe.cost,
+            paid: recipe.price().charged(),
             load: 0,
         }
     }
@@ -147,7 +182,14 @@ impl StateHash for Transform {
         from_placement.hash(h);
         // The frames done, then the total (`Progress`'s hash): the bytes of the two numbers it kept before.
         progress.hash(h);
-        paid.hash(h);
+        // Its Space Crystals alone while it paid nothing else, one number, so that a price in Space Crystals hashes as
+        // the goldens have it; the other banks follow once any is paid.
+        paid.crystals.hash(h);
+        if Price::of_crystals(paid.crystals) != *paid {
+            for figure in [paid.supplies, paid.flux, paid.alloys, paid.essence] {
+                figure.hash(h);
+            }
+        }
         load.hash(h);
     }
 }

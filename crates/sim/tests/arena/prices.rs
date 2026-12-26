@@ -36,14 +36,14 @@ fn research_is_priced_apart_from_the_army() {
     assert_eq!(totals.research, one.plus(two));
 }
 
-/// A Psion's Flux is its own figure (`core/arena.md > Running cost totals`, Army: Flux).
+/// A Psion counts what it charges (`core/arena.md > Running cost totals`): its Essence and Flux as Space Crystals on
+/// the built-in rules (`sc_sim::defs::ColonistsRules::refined_as_crystals`), 200 each, and no Flux of its own.
 #[test]
-fn a_psions_flux_is_listed_apart() {
+fn a_psion_counts_what_it_charges() {
     let totals = side(Faction::Colonists, units(ObjectKind::Psion, 2)).totals();
     let one = price(ObjectKind::Psion).unwrap();
-    assert!(one.flux > 0);
-    assert_eq!(totals.army.flux, 2 * one.flux);
-    assert_eq!(totals.army.crystals, 2 * one.crystals);
+    assert_eq!((one.crystals, one.flux, one.essence), (200, 0, 0));
+    assert_eq!((totals.army.crystals, totals.army.flux), (400, 0));
 }
 
 /// A Disciple costs a Recruit (`core/arena.md > Running cost totals`, Army: Recruits).

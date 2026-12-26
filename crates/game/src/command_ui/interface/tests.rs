@@ -8,6 +8,7 @@ mod artillery_rig;
 mod career_campus;
 mod carrier;
 mod cathedral;
+mod colonist_costs;
 mod colonists;
 mod colonists_research;
 mod construction;

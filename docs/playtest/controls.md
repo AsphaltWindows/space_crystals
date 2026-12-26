@@ -1296,7 +1296,7 @@ No commands: Storage (SE).
 |---|---|---|---|
 | Q | DR | Train Drone |  |
 | W | OB | Train Observer | Requires a Relay Array |
-| E | TP | Train Transporter | Requires a Relay Array |
+| E | TP | Train Transporter | Requires a Relay Array; Requires a Fusion Core |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |
 

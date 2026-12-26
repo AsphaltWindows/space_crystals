@@ -46,13 +46,13 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
         // to the Star Portal.
         upgrade: Some(Recipe {
             kind: ObjectKind::StarPortal,
-            cost: 200,
+            cost: 0,
             frames: secs(40.0),
             requires: &[],
             supplies: 0,
             flux: 0,
             alloys: 0,
-            essence: 0,
+            essence: 100,
         }),
         ..StructureDef::NONE
     }),
@@ -78,11 +78,19 @@ mod tests {
             true,
         );
         assert!(structure.warp_in.is_empty());
+        // 100 Essence alone (`factions/colonists/structures/star_portal.md`).
         assert_eq!(
             structure
                 .upgrade
-                .map(|upgrade| (upgrade.kind, upgrade.cost, upgrade.frames)),
-            Some((ObjectKind::StarPortal, 200, 1280))
+                .map(|upgrade| (upgrade.kind, upgrade.price(), upgrade.frames)),
+            Some((
+                ObjectKind::StarPortal,
+                crate::economy::Price {
+                    essence: 100,
+                    ..crate::economy::Price::default()
+                },
+                1280
+            ))
         );
         assert_eq!(
             structure.production.unwrap().recipes,

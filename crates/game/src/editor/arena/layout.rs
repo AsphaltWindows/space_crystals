@@ -283,13 +283,16 @@ pub fn update_side_totals(doc: Res<EditorDoc>, mut texts: Query<(Ref<SideTotals>
 }
 
 /// A price's figures, its resources named as the HUD names them (`crate::hud::resources`): its Space Crystals, then
-/// its Supplies, Flux, Essence and Recruits, each where it isn't zero.
+/// its Supplies, Alloys, Flux, Essence and Recruits, each where it isn't zero.
 pub(super) fn figures(price: Price) -> String {
     let mut figures = vec![format!("{} Space Crystals", price.crystals)];
     match price.supplies {
         0 => {}
         1 => figures.push("1 Supply".into()),
         n => figures.push(format!("{n} Supplies")),
+    }
+    if price.alloys > 0 {
+        figures.push(format!("{} Alloys", price.alloys));
     }
     if price.flux > 0 {
         figures.push(format!("{} Flux", price.flux));
@@ -316,5 +319,30 @@ pub fn show_side_parts(ui: Res<EditorUi>, mut parts: Query<(Ref<SidePart>, &mut 
         if node.display != display {
             node.display = display;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Each resource of a price is a figure of its own where it isn't zero: the designed costs in the refined
+    /// resources, which the built-in rules charge as Space Crystals
+    /// (`sc_sim::defs::ColonistsRules::refined_as_crystals`), and a Recruit.
+    #[test]
+    fn each_resource_is_a_figure_of_its_own() {
+        let price = Price {
+            crystals: 100,
+            supplies: 1,
+            flux: 75,
+            alloys: 25,
+            essence: 50,
+            recruits: 2,
+        };
+        assert_eq!(
+            figures(price),
+            "100 Space Crystals, 1 Supply, 25 Alloys, 75 Flux, 50 Essence, 2 Recruits"
+        );
+        assert_eq!(figures(Price::of_crystals(0)), "0 Space Crystals");
     }
 }

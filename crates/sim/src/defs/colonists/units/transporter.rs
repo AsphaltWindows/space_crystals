@@ -72,16 +72,16 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
 };
 
 /// `factions/colonists/units/transporter.md > Placeholder stats` and `> Unit Prerequisite`: the Robo Portal's E; a
-/// Relay Array must stand.
+/// Relay Array and a Fusion Core must stand.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Transporter,
-    cost: 125,
+    cost: 50,
     frames: secs(25.0),
-    requires: &[ObjectKind::RelayArray],
+    requires: &[ObjectKind::RelayArray, ObjectKind::FusionCore],
     supplies: 0,
     flux: 0,
     alloys: 0,
-    essence: 0,
+    essence: 100,
 };
 
 #[cfg(test)]
@@ -130,8 +130,9 @@ mod tests {
         );
         assert_eq!(unit.spells.len(), 1);
         assert_eq!(
-            (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (125, 800, &[ObjectKind::RelayArray][..])
+            (RECIPE.cost, RECIPE.essence, RECIPE.frames, RECIPE.requires),
+            (50, 100, 800, &[ObjectKind::RelayArray, ObjectKind::FusionCore][..])
         );
+        assert_eq!((RECIPE.supplies, RECIPE.flux, RECIPE.alloys), (0, 0, 0));
     }
 }

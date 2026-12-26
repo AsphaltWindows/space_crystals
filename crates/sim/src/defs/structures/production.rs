@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::AugmentOrder;
 use crate::defs::ObjectKind;
+use crate::economy::Price;
 use crate::sides::SideLetter;
 
 /// A producing structure's recipes and its exits (`factions/gdo/structures/barracks.md > Produces`,
@@ -144,23 +145,36 @@ pub struct Recipe {
     /// (`crate::defs::PLANNED_RECIPES`).
     pub supplies: u32,
     /// Flux on top of the Space Crystals (`factions/colonists/overview.md > Flux`), such as the Psion's: paid and
-    /// refunded with them, as `supplies` are, when the unit is queued and cancelled (`QueueEntry::flux`). Only a
-    /// producer's Produces list prices any: construction, Warp In, a stage upgrade and a deploy don't read it, so a
-    /// recipe of theirs sets none (`defs::tests`). 0 for none; optional in files (0).
+    /// refunded with them, as `supplies` are, when the unit is queued and cancelled (`QueueEntry::flux`), a Warp In
+    /// started and cancelled (`Transform::paid`) or a stage upgrade ordered and cancelled (`StageUpgrade::paid`). A
+    /// constructor's Constructs list and a deploy don't read it, so a recipe of theirs sets none (`defs::tests`). 0 for
+    /// none; optional in files (0).
     #[serde(default)]
     pub flux: u32,
     /// Alloys on top of the Space Crystals (`factions/colonists/overview.md > ColonistResources > Alloys`), such as
-    /// the Warden's: paid and refunded with them, as `flux` is, when the unit is queued and cancelled
-    /// (`QueueEntry::alloys`). Only a producer's Produces list prices any, as `flux`. 0 for none; optional in files
-    /// (0).
+    /// the Warden's: paid and refunded with them, as `flux` is (`QueueEntry::alloys`), and read where `flux` is. 0
+    /// for none; optional in files (0).
     #[serde(default)]
     pub alloys: u32,
     /// Essence on top of the Space Crystals (`factions/colonists/overview.md > Essence`), such as the Shield
-    /// Battery's: paid and refunded with them, as `alloys` are, when the unit is queued and cancelled
-    /// (`QueueEntry::essence`). Only a producer's Produces list prices any, as `flux`. 0 for none; optional in files
-    /// (0).
+    /// Battery's: paid and refunded with them, as `alloys` are (`QueueEntry::essence`), and read where `flux` is. 0
+    /// for none; optional in files (0).
     #[serde(default)]
     pub essence: u32,
+}
+
+impl Recipe {
+    /// What it costs in every bank: its Space Crystals, Supplies, Flux, Alloys and Essence, paid together.
+    pub const fn price(&self) -> Price {
+        Price {
+            crystals: self.cost,
+            supplies: self.supplies,
+            flux: self.flux,
+            alloys: self.alloys,
+            essence: self.essence,
+            recruits: 0,
+        }
+    }
 }
 
 /// One of the orders an Altar takes (`ProductionDef::augment`; `factions/cults/augmentation.md > Altar > Augmentation

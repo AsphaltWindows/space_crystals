@@ -183,7 +183,7 @@ fn deploy_fuzz(seed: u64) -> (Counts, Vec<u64>, Replay) {
                         deploying.from,
                         deploying.from_placement,
                         deploying.progress.total,
-                        deploying.paid
+                        deploying.paid.crystals
                     ),
                     (Beacon, Drone, None, 96, 0),
                     "#{}",

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::AugmentOrder;
 use crate::defs::{ObjectKind, ProductionDef, Tech};
-use crate::economy::ArmyResource;
+use crate::economy::{ArmyResource, Price};
 use crate::hash::{StateHash, StateHasher};
 use crate::ruleset::rules;
 
@@ -82,31 +82,48 @@ impl QueueEntry {
         }
     }
 
-    /// Its Flux cost at a `def` producer (`Recipe::flux`), paid and refunded with its Space Crystals as its Supplies
-    /// are: a unit's recipe's. Nothing else costs any.
+    /// Its Flux cost at a `def` producer (`Recipe::flux`, `TechDef::flux`), paid and refunded with its Space Crystals
+    /// as its Supplies are: a unit's recipe's or its technology's. Nothing else costs any.
     pub fn flux(self, def: &ProductionDef) -> u32 {
         match self {
             QueueEntry::Unit(kind) => def.recipe(kind).map_or(0, |recipe| recipe.flux),
-            QueueEntry::Release | QueueEntry::Augment { .. } | QueueEntry::Research { .. } => 0,
+            QueueEntry::Research { tech } => tech.def().flux,
+            QueueEntry::Release | QueueEntry::Augment { .. } => 0,
         }
     }
 
-    /// Its Alloys cost at a `def` producer (`Recipe::alloys`), paid and refunded with its Space Crystals as its Flux
-    /// is: a unit's recipe's. Nothing else costs any.
+    /// Its Alloys cost at a `def` producer (`Recipe::alloys`, `TechDef::alloys`), paid and refunded with its Space
+    /// Crystals as its Flux is: a unit's recipe's or its technology's. Nothing else costs any.
     pub fn alloys(self, def: &ProductionDef) -> u32 {
         match self {
             QueueEntry::Unit(kind) => def.recipe(kind).map_or(0, |recipe| recipe.alloys),
-            QueueEntry::Release | QueueEntry::Augment { .. } | QueueEntry::Research { .. } => 0,
+            QueueEntry::Research { tech } => tech.def().alloys,
+            QueueEntry::Release | QueueEntry::Augment { .. } => 0,
         }
     }
 
-    /// Its Essence cost at a `def` producer (`Recipe::essence`), paid and refunded with its Space Crystals as its
-    /// Alloys are: a unit's recipe's. Nothing else costs any.
+    /// Its Essence cost at a `def` producer (`Recipe::essence`, `TechDef::essence`), paid and refunded with its Space
+    /// Crystals as its Alloys are: a unit's recipe's or its technology's. Nothing else costs any.
     pub fn essence(self, def: &ProductionDef) -> u32 {
         match self {
             QueueEntry::Unit(kind) => def.recipe(kind).map_or(0, |recipe| recipe.essence),
-            QueueEntry::Release | QueueEntry::Augment { .. } | QueueEntry::Research { .. } => 0,
+            QueueEntry::Research { tech } => tech.def().essence,
+            QueueEntry::Release | QueueEntry::Augment { .. } => 0,
         }
+    }
+
+    /// What it charges at a `def` producer, every bank's figure ([`QueueEntry::cost`] to [`QueueEntry::essence`]) as
+    /// charged (`Price::charged`): what queuing it checks and pays and a cancel refunds.
+    pub fn price(self, def: &ProductionDef) -> Price {
+        let price = Price {
+            crystals: self.cost(def),
+            supplies: self.supplies(def),
+            flux: self.flux(def),
+            alloys: self.alloys(def),
+            essence: self.essence(def),
+            recruits: 0,
+        };
+        price.charged()
     }
 
     /// How many units it reserves at a building that trains the units inside it (`Production::reserved`): a unit's

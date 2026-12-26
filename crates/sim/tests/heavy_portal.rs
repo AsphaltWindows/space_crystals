@@ -1,8 +1,9 @@
 //! The Heavy Portal (`factions/colonists/structures/heavy_portal.md`), the Bio Portal's upgrade
 //! (`factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`): V needs an empty queue and
-//! pays 150 Space Crystals when ordered; the portal is a Bio Portal, producing nothing, for 480 frames; X refunds in
-//! full; the finished Heavy Portal keeps the portal's damage, rally point and place. It can't be warped in and trains
-//! only vehicles.
+//! pays its 100 Alloys when ordered, charged as 100 Space Crystals
+//! (`sc_sim::defs::ColonistsRules::refined_as_crystals`); the portal is a Bio Portal, producing nothing, for 480
+//! frames; X refunds in full; the finished Heavy Portal keeps the portal's damage, rally point and place. It can't be
+//! warped in and trains only vehicles.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
@@ -73,9 +74,9 @@ fn kind(t: &TestSim, n: u32) -> ObjectKind {
     t.sim().object(id(n)).unwrap().kind
 }
 
-/// V is refused while a unit is queued; with an empty queue it takes 150 Space Crystals at once.
+/// V is refused while a unit is queued; with an empty queue it takes 100 Space Crystals at once.
 #[test]
-fn v_needs_an_empty_queue_and_costs_150() {
+fn v_needs_an_empty_queue_and_costs_100() {
     let mut t = game(1, 1000);
     t.at(t.sim().tick() + 1, P1, production(1, train()));
     t.step();
@@ -87,12 +88,12 @@ fn v_needs_an_empty_queue_and_costs_150() {
     let mut t = game(1, 1000);
     t.at(t.sim().tick() + 1, P1, upgrade(&[id(1)], UpgradeCommand::Start));
     t.step();
-    assert_eq!(crystals(&t), 850);
+    assert_eq!(crystals(&t), 900);
     assert!(t.sim().object(id(1)).unwrap().stage_upgrade.is_some());
 }
 
 /// During the upgrade a Train is refused and the portal is still a Bio Portal, with its HP and Shields; X gives the
-/// 150 back and the portal trains again.
+/// 100 back and the portal trains again.
 #[test]
 fn during_the_upgrade_it_trains_nothing_and_x_refunds() {
     let mut t = game(1, 1000);
@@ -162,7 +163,7 @@ fn the_upgrade_keeps_the_damage_the_rally_point_and_the_place() {
 /// Two portals selected and the bank paying for one: one upgrades.
 #[test]
 fn the_bank_pays_for_one_of_two() {
-    let mut t = game(2, 200);
+    let mut t = game(2, 150);
     t.at(t.sim().tick() + 1, P1, upgrade(&[id(1), id(2)], UpgradeCommand::Start));
     t.step();
     assert_eq!(crystals(&t), 50);

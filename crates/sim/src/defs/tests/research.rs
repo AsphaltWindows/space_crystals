@@ -32,7 +32,8 @@ pub(super) fn research_is_consistent(def: &ObjectDef, structure: &StructureDef) 
                 "{tech:?}: another line's previous level"
             );
         }
-        assert!(tech_def.cost > 0, "{tech:?} is free");
+        let price = crate::economy::price::tech_price(tech).folded();
+        assert!(price.crystals + price.supplies > 0, "{tech:?} is free");
         assert!(
             (1..=u32::MAX / RATIO_ONE).contains(&tech_def.frames),
             "{tech:?}: {tech_def:?}"

@@ -4,6 +4,7 @@ use std::fmt;
 
 use crate::augmentation::{AugmentOrder, RecruitKind};
 use crate::defs::{ObjectKind, Tech};
+use crate::economy::Price;
 use crate::ids::{ObjectId, PlayerId};
 use crate::orders::MAX_ORDER_UNITS;
 use crate::placement::PlacementProblem;
@@ -393,16 +394,33 @@ pub enum Reject {
     /// into an air entry door or rising out of an air exit door (`crate::network`;
     /// `factions/syndicate/units/specter.md > Refract (ability)`).
     AtAirDoor,
-    /// The player's Flux doesn't cover a unit (`Recipe::flux`; `factions/colonists/overview.md > Flux`), as
+    /// The player's Flux doesn't cover a price (`Price::flux`; `factions/colonists/overview.md > Flux`), as
     /// [`Reject::InsufficientSupplies`] for Supplies.
     InsufficientFlux,
-    /// The player's Alloys don't cover the unit (`Recipe::alloys`).
+    /// The player's Alloys don't cover the price (`Price::alloys`).
     InsufficientAlloys,
-    /// The player's Essence doesn't cover the unit (`Recipe::essence`; `factions/colonists/overview.md > Essence`).
+    /// The player's Essence doesn't cover the price (`Price::essence`; `factions/colonists/overview.md > Essence`).
     InsufficientEssence,
     /// A fight's sides build only what the Arena lets them place (`core/arena.md > Setup`, In-fight purchases are
     /// free; `Sim::check_buildable`): this kind isn't one of them.
     NotInArena(ObjectKind),
+}
+
+impl Reject {
+    /// The refusal of a purchase whose price leaves `shortfall` (`Price::shortfall`): the first bank it lacks, in the
+    /// order Space Crystals, Supplies, Flux, Alloys, Essence ([`Reject::InsufficientCrystals`] to
+    /// [`Reject::InsufficientEssence`]); `None` for no shortfall.
+    pub fn insufficient(shortfall: Price) -> Option<Reject> {
+        [
+            (shortfall.crystals, Reject::InsufficientCrystals),
+            (shortfall.supplies, Reject::InsufficientSupplies),
+            (shortfall.flux, Reject::InsufficientFlux),
+            (shortfall.alloys, Reject::InsufficientAlloys),
+            (shortfall.essence, Reject::InsufficientEssence),
+        ]
+        .into_iter()
+        .find_map(|(short, reject)| (short > 0).then_some(reject))
+    }
 }
 
 impl fmt::Display for Reject {

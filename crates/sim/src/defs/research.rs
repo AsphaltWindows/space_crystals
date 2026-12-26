@@ -583,6 +583,16 @@ pub struct TechDef {
     pub cost: u32,
     /// Supplies, paid and refunded with its Space Crystals; 0 for none.
     pub supplies: u32,
+    /// Flux, paid and refunded with its Space Crystals as its Supplies are (`economy::price::tech_price`); 0 for none.
+    /// Optional in files (0).
+    #[serde(default)]
+    pub flux: u32,
+    /// Alloys, paid and refunded as its Flux; 0 for none. Optional in files (0).
+    #[serde(default)]
+    pub alloys: u32,
+    /// Essence, paid and refunded as its Flux; 0 for none. Optional in files (0).
+    #[serde(default)]
+    pub essence: u32,
     /// Its research time in frames: at full speed, or with one Recruit inside for the Cults
     /// (`core/tech_and_research.md > Faction Exceptions > Cults — research is staffed by Recruits`).
     pub frames: u32,

@@ -3,12 +3,12 @@
 
 use super::*;
 
-/// Cancelling a Warp In (`> Cancel Warp In`): 75 → 56, 250 → 187 (the Robo Portal's cost), 150 → 112
+/// Cancelling a Warp In (`> Cancel Warp In`): 75 → 56, 250 → 187 (the Robo Portal's cost), 100 → 75
 /// ([`Refund::Ready`]). The Beacon returns on its old tiles, at its full 120 HP, the same object, and can warp in
 /// again.
 #[test]
 fn a_cancel_refunds_75_percent_and_the_beacon_returns() {
-    for (b, refund) in BUILDINGS.into_iter().zip([56, 187, 112]) {
+    for (b, refund) in BUILDINGS.into_iter().zip([56, 187, 75]) {
         let (kind, cost) = (b.kind, b.cost);
         assert_eq!(Refund::Ready.of(cost), refund);
         let mut t = base().start();

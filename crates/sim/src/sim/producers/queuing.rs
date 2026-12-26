@@ -6,6 +6,7 @@ use super::{ProductionPlan, producer};
 use crate::aircraft;
 use crate::augmentation::{AugmentOrder, RecruitKind};
 use crate::defs::ObjectKind;
+use crate::economy::Price;
 use crate::holding;
 use crate::ids::{ObjectId, PlayerId};
 use crate::network;
@@ -19,13 +20,9 @@ struct Candidate {
     /// The work it has queued (`Production::remaining_work`), by which it is served.
     work: u64,
     id: ObjectId,
-    /// The entry's price there: its Space Crystals, its Supplies, its Flux, its Alloys and its Essence
-    /// (`QueueEntry::cost`, `QueueEntry::supplies`, `QueueEntry::flux`, `QueueEntry::alloys`, `QueueEntry::essence`).
-    crystals: u32,
-    supplies: u32,
-    flux: u32,
-    alloys: u32,
-    essence: u32,
+    /// The entry's price there, as charged (`QueueEntry::price`): its Space Crystals, Supplies, Flux, Alloys and
+    /// Essence.
+    price: Price,
     /// Why it can't take the entry whatever the bank.
     passed_over: Option<Refusal>,
     /// The units the entry would reserve.
@@ -211,11 +208,7 @@ impl Sim {
                 Some(Candidate {
                     work: production.remaining_work(def),
                     id,
-                    crystals: recipe.cost,
-                    supplies: recipe.supplies,
-                    flux: recipe.flux,
-                    alloys: recipe.alloys,
-                    essence: recipe.essence,
+                    price: recipe.price().charged(),
                     passed_over,
                     units,
                 })
@@ -271,11 +264,7 @@ impl Sim {
                 Some(Candidate {
                     work: production.remaining_work(def),
                     id,
-                    crystals: recipe.cost,
-                    supplies: 0,
-                    flux: 0,
-                    alloys: 0,
-                    essence: 0,
+                    price: Price::of_crystals(recipe.cost),
                     passed_over,
                     units,
                 })
@@ -302,12 +291,7 @@ impl Sim {
         from: Option<RecruitKind>,
     ) -> Result<ProductionPlan, Reject> {
         able.sort_unstable_by_key(|candidate| (candidate.work, candidate.id));
-        let bank = self.player(player);
-        let mut crystals = bank.map_or(0, |p| p.purse().crystals);
-        let mut supplies = bank.map_or(0, |p| p.purse().supplies);
-        let mut flux = bank.map_or(0, |p| p.purse().flux);
-        let mut alloys = bank.map_or(0, |p| p.purse().alloys);
-        let mut essence = bank.map_or(0, |p| p.purse().essence);
+        let mut purse = self.player(player).map(|p| p.purse()).unwrap_or_default();
         let (mut accepted, mut refused) = (Vec::new(), Vec::new());
         let (mut stopped, mut passed): (Option<Refusal>, Option<Refusal>) = (None, None);
         for candidate in able {
@@ -317,29 +301,13 @@ impl Sim {
                 refused.push((id, reason));
                 continue;
             }
-            if stopped.is_none() && crystals < candidate.crystals {
-                stopped = Some(Refusal::Crystals);
-            }
-            if stopped.is_none() && supplies < candidate.supplies {
-                stopped = Some(Refusal::Supplies);
-            }
-            if stopped.is_none() && flux < candidate.flux {
-                stopped = Some(Refusal::Flux);
-            }
-            if stopped.is_none() && alloys < candidate.alloys {
-                stopped = Some(Refusal::Alloys);
-            }
-            if stopped.is_none() && essence < candidate.essence {
-                stopped = Some(Refusal::Essence);
+            if stopped.is_none() {
+                stopped = short_of(candidate.price.shortfall(purse));
             }
             match stopped {
                 Some(reason) => refused.push((id, reason)),
                 None => {
-                    crystals -= candidate.crystals;
-                    supplies -= candidate.supplies;
-                    flux -= candidate.flux;
-                    alloys -= candidate.alloys;
-                    essence -= candidate.essence;
+                    purse = purse.less(candidate.price);
                     accepted.push((id, candidate.units));
                 }
             }
@@ -398,4 +366,18 @@ impl Sim {
             refused: Vec::new(),
         })
     }
+}
+
+/// The refusal of an entry whose price leaves `shortfall` (`Price::shortfall`): the first bank short, in the order
+/// Space Crystals, Supplies, Flux, Alloys, Essence, as `Reject::insufficient` says it; `None` for no shortfall.
+fn short_of(shortfall: Price) -> Option<Refusal> {
+    [
+        (shortfall.crystals, Refusal::Crystals),
+        (shortfall.supplies, Refusal::Supplies),
+        (shortfall.flux, Refusal::Flux),
+        (shortfall.alloys, Refusal::Alloys),
+        (shortfall.essence, Refusal::Essence),
+    ]
+    .into_iter()
+    .find_map(|(short, refusal)| (short > 0).then_some(refusal))
 }

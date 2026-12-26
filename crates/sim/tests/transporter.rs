@@ -1,5 +1,6 @@
-//! The Transporter (`factions/colonists/units/transporter.md`): the Robo Portal trains it for 125 Space Crystals over
-//! 800 frames once a Relay Array stands; its energy and its Transport, with the real def.
+//! The Transporter (`factions/colonists/units/transporter.md`): the Robo Portal trains it for 50 Space Crystals and 100
+//! Essence, charged as 150 Space Crystals (`sc_sim::defs::ColonistsRules::refined_as_crystals`), over 800 frames once
+//! a Relay Array and a Fusion Core stand; its energy and its Transport, with the real def.
 
 use sc_sim::defs::OnUnitEffect;
 use sc_sim::energy;
@@ -9,7 +10,7 @@ use sc_sim::{
     ProductionCommand, Reject, SimEvent, SpawnAt, TICKS_PER_SECOND, Target, TilePos, Vec2,
 };
 
-use ObjectKind::{Drone, EgressNode, RelayArray, RifleLegionnaire, RoboPortal, Rocketman, Transporter};
+use ObjectKind::{Drone, EgressNode, FusionCore, RelayArray, RifleLegionnaire, RoboPortal, Rocketman, Transporter};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -33,12 +34,13 @@ fn train() -> Command {
     }
 }
 
-/// Robo Portal 1 and an Egress Node (Beacon Capacity) of player 1, with a Relay Array if `relay`, and 500 Space
-/// Crystals.
+/// Robo Portal 1, an Egress Node (Beacon Capacity) and a Fusion Core of player 1, with a Relay Array if `relay`, and
+/// 500 Space Crystals.
 fn portal(relay: bool) -> TestSim {
     let mut b = field()
         .spawn(RoboPortal, Some(P1), SpawnAt::Tile(TilePos::new(12, 6)))
-        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)));
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)))
+        .spawn(FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(25, 20)));
     if relay {
         b = b.spawn(RelayArray, Some(P1), SpawnAt::Tile(TilePos::new(25, 12)));
     }
@@ -70,8 +72,8 @@ fn energy_of(t: &TestSim, id: ObjectId) -> f32 {
     energy::of(t.sim().object(id).unwrap()).unwrap().0
 }
 
-/// Without a Relay Array the Robo Portal refuses the Transporter; with one it trains it for 125 Space Crystals over
-/// 800 frames, 2 Beacon Capacity.
+/// Without a Relay Array the Robo Portal refuses the Transporter, a Fusion Core standing; with one it trains it for 150
+/// Space Crystals over 800 frames, 2 Beacon Capacity.
 #[test]
 fn the_robo_portal_trains_a_transporter_only_with_a_relay_array() {
     let mut t = portal(false);
@@ -85,7 +87,7 @@ fn the_robo_portal_trains_a_transporter_only_with_a_relay_array() {
     let mut t = portal(true);
     t.at(2, P1, train());
     t.step().step().step();
-    assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 125);
+    assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 150);
     t.run_until(2 + 760);
     assert!(transporters(&t).is_empty(), "not yet");
     t.run_until(2 + 800 + 40);

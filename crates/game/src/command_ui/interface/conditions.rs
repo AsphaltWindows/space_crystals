@@ -106,6 +106,9 @@ use sc_sim::{
 };
 
 use sc_sim::construction::site::BuildPrice;
+use sc_sim::economy::Price;
+use sc_sim::economy::price::tech_price;
+use sc_sim::{stage_upgrade, transform};
 
 pub use modes::Modes;
 
@@ -203,10 +206,15 @@ pub struct Conditions {
     /// The price of each Build the ActiveGroup offers (`PanelCommand::Build`), in its resource, as the sim would charge
     /// it now (`Sim::build_price`): a Tunnel's in Supplies, a Cults building's in Space Crystals; of a Tunnel's
     /// Upgrade, in Supplies (`PanelCommand::UpgradeTunnel`, `Sim::upgrade_price`); and of a producer's training
-    /// (`PanelCommand::Train`) and a pool building's (`PanelCommand::TrainFrom`), its recipe's Space Crystals with its
-    /// Supplies and Flux (`BuildPrice::of_recipe`), which queuing it deducts
-    /// (`factions/cults/structures/junkyard.md > Production`; `factions/colonists/units/psion.md > Placeholder stats`).
+    /// (`PanelCommand::Train`) and a pool building's (`PanelCommand::TrainFrom`), a Beacon's Warp In
+    /// (`PanelCommand::WarpIn`) and a portal's upgrade (`PanelCommand::Upgrade`), what its recipe charges
+    /// (`BuildPrice::of_recipe`), and of a Research, its technology's (`economy::price::tech_price`), which queuing,
+    /// starting or ordering it deducts (`factions/cults/structures/junkyard.md > Production`;
+    /// `factions/colonists/units/psion.md > Placeholder stats`).
     prices: BTreeMap<PanelCommand, BuildPrice>,
+    /// What the player's banks lack of each of those prices (`Price::shortfall` of `Player::purse`), for the commands
+    /// whose price they don't cover: every resource short, which the button's hint names.
+    lacking: BTreeMap<PanelCommand, Price>,
     /// Whether the ActiveGroup is a site under construction (`sc_sim::Object::is_site`), whose panel is its X Cancel
     /// Construction, whatever its type (`super::templates::SITE_GRID`), and its C if it will produce or release units.
     pub site: bool,
@@ -308,13 +316,21 @@ impl Conditions {
         let cooldowns = (commands.iter())
             .filter_map(|&command| Some((command, cooldown(sim, selection, command)?)))
             .collect();
-        let prices = (commands.iter())
+        let prices: BTreeMap<PanelCommand, BuildPrice> = (commands.iter())
             .filter_map(|&command| match command {
                 PanelCommand::Build(kind) => Some((command, sim.build_price(player, kind)?)),
-                PanelCommand::Research(tech) => Some((
-                    command,
-                    BuildPrice::crystals_and_supplies(tech.def().cost, tech.def().supplies),
-                )),
+                PanelCommand::Research(tech) => Some((command, BuildPrice::of_price(tech_price(tech)))),
+                PanelCommand::WarpIn(kind) => {
+                    let beacon = sim.object(*recipients(selection, command).first()?)?;
+                    Some((
+                        command,
+                        BuildPrice::of_recipe(transform::warp_in_recipe(beacon.kind, kind)?),
+                    ))
+                }
+                PanelCommand::Upgrade(_) => {
+                    let portal = sim.object(*recipients(selection, command).first()?)?;
+                    Some((command, BuildPrice::of_recipe(stage_upgrade::upgrade_of(portal.kind)?)))
+                }
                 PanelCommand::Train(kind) | PanelCommand::TrainFrom(kind, _) => {
                     let building = sim.object(*recipients(selection, command).first()?)?;
                     let production = building.kind.def().structure.as_ref()?.production.as_ref()?;
@@ -330,6 +346,11 @@ impl Conditions {
                 }
                 _ => None,
             })
+            .collect();
+        let purse = sim.player(player).map(|p| p.purse()).unwrap_or_default();
+        let lacking = (prices.iter())
+            .map(|(&command, price)| (command, price.total().shortfall(purse)))
+            .filter(|(_, short)| *short != Price::default())
             .collect();
         let group = selection.active_group();
         let first = group
@@ -374,6 +395,7 @@ impl Conditions {
             returning,
             network,
             prices,
+            lacking,
             site: first.is_some_and(|o| o.is_site()),
             pool,
             stored,
@@ -406,6 +428,7 @@ impl Conditions {
             returning: Vec::new(),
             network: BTreeMap::new(),
             prices: BTreeMap::new(),
+            lacking: BTreeMap::new(),
             site: false,
             pool: [0; 4],
             stored: BTreeMap::new(),
@@ -536,11 +559,18 @@ impl Conditions {
     }
 
     /// What a Build or a Tunnel's Upgrade costs now, in its resource (`Sim::build_price`, `Sim::upgrade_price`), a
-    /// Temple's Research, its technology's Space Crystals, and a training, its recipe's price (the Junkyard's, 150
-    /// Space Crystals; the Psion's, 50 and 150 Flux): `None` for another command, and for the Upgrade of a Tunnel at
-    /// its top tier.
+    /// Research, its technology's price, and a training, a Warp In or a portal's upgrade, what its recipe charges in
+    /// every resource (the Junkyard's, 150 Space Crystals; the Psion's, 200 Space Crystals while the refined resources
+    /// are charged as Space Crystals, `sc_sim::defs::ColonistsRules::refined_as_crystals`): `None` for another
+    /// command, and for the Upgrade of a Tunnel at its top tier.
     pub fn price(&self, command: PanelCommand) -> Option<BuildPrice> {
         self.prices.get(&command).copied()
+    }
+
+    /// What the player's banks lack of `command`'s price ([`Conditions::price`]), every resource short: `None` while
+    /// they cover it, and for a command without a price.
+    pub fn lacking(&self, command: PanelCommand) -> Option<Price> {
+        self.lacking.get(&command).copied()
     }
 
     /// The same, with `counts` the network's: for the unit tests.

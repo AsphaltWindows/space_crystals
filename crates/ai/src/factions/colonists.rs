@@ -228,7 +228,7 @@ fn warp_in(turn: &mut Turn<'_, '_>, base: &mut Base<'_>, anchor: Vec2, opening: 
         if base.workers.len() < drones || owned(kind) >= nth || (opening && drones > 0) {
             continue;
         }
-        let Some(cost) = warp_in_recipe(Beacon, kind).map(|r| r.cost) else {
+        let Some(cost) = warp_in_recipe(Beacon, kind).map(|r| r.price().charged().crystals) else {
             continue;
         };
         // Where the building serves: a Bio Portal toward the staging point, where its units go; an Egress Node by
@@ -364,8 +364,8 @@ fn train(producer: ObjectId, kind: ObjectKind) -> Command {
     }
 }
 
-/// What `producer` pays for a `kind`, if it trains them.
+/// What `producer` charges in Space Crystals for a `kind` (`sc_sim::economy::Price::charged`), if it trains them.
 fn trains(producer: &Object, kind: ObjectKind) -> Option<u32> {
     let production = producer.kind.def().structure.as_ref()?.production.as_ref()?;
-    production.recipe(kind).map(|r| r.cost)
+    production.recipe(kind).map(|r| r.price().charged().crystals)
 }

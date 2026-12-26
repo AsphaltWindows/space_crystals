@@ -19,7 +19,8 @@ const BEACON: ObjectId = ObjectId(1);
 
 /// A building with its cost, its WarpInTime and its stats, as the design's table gives them (the "Placeholder
 /// stats" block of each building's file under `factions/colonists/structures/`; the Warp In cost and time:
-/// `factions/colonists/economy.md > Warp In > Constructs List`).
+/// `factions/colonists/economy.md > Warp In > Constructs List`), the cost as charged: its Alloys, Essence and Flux as
+/// Space Crystals (`sc_sim::defs::ColonistsRules::refined_as_crystals`).
 struct Tech {
     kind: ObjectKind,
     cost: u32,
@@ -35,8 +36,8 @@ const TECH: [Tech; 6] = [
     Tech { kind: ExophysicsEngine, cost: 150, frames: 1280, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
     Tech { kind: FusionCore, cost: 150, frames: 1280, size: 3, hp: 500.0, shields: 100.0, sight: 4.0 },
     Tech { kind: RelayArray, cost: 125, frames: 960, size: 2, hp: 300.0, shields: 50.0, sight: 6.0 },
-    Tech { kind: NavigationSpire, cost: 150, frames: 1280, size: 2, hp: 300.0, shields: 50.0, sight: 6.0 },
-    Tech { kind: PsionicAmplifier, cost: 200, frames: 1600, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
+    Tech { kind: NavigationSpire, cost: 200, frames: 1280, size: 2, hp: 300.0, shields: 50.0, sight: 6.0 },
+    Tech { kind: PsionicAmplifier, cost: 225, frames: 1600, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
     Tech { kind: StructuralAnalyzer, cost: 150, frames: 1280, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
 ];
 

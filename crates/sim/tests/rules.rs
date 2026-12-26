@@ -11,6 +11,8 @@
 //! by a technology (`rules/tech_gate.rs`), which no built-in toggle is; and the Sonic Grenade's gate
 //! (`rules/sonic_grenade.rs`), off in the built-in rules.
 
+#[path = "rules/refined_costs.rs"]
+mod refined_costs;
 #[path = "rules/sonic_grenade.rs"]
 mod sonic_grenade;
 #[path = "rules/tech_gate.rs"]

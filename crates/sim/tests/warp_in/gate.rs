@@ -27,7 +27,7 @@ fn refused_warp_ins_change_nothing() {
     assert_rejected(&mut t, P1, robo(&[1]), Reject::InsufficientCrystals);
     // Two Warp Ins in one tick, a bank for one: the second Beacon's is refused, and it stays a Beacon.
     let tick = t.sim().tick() + 1;
-    t.debug_at(tick, fund(P1, 200))
+    t.debug_at(tick, fund(P1, 150))
         .at(tick, P1, construction(&[1], warp(BioPortal)))
         .at(tick, P1, construction(&[2], warp(EgressNode)))
         .step();
@@ -49,7 +49,7 @@ fn a_transforming_beacon_warps_nothing_in() {
             elapsed: 10 * RATIO_ONE,
             total: 48,
         },
-        paid: 0,
+        paid: sc_sim::economy::Price::default(),
         load: 0,
     };
     let sim = edited(t.sim(), 1, "transform", serde_json::to_value(&deploying).unwrap());

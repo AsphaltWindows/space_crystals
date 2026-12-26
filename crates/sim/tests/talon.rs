@@ -87,14 +87,15 @@ fn portal() -> TestSim {
     t
 }
 
-/// V on a Heavy Portal costs 200 Space Crystals; for 640 frames it is still a Heavy Portal that trains nothing; then it
-/// is a Star Portal, in place, with the Heavy Portal's damage kept.
+/// V on a Heavy Portal costs its 100 Essence, charged as 100 Space Crystals
+/// (`sc_sim::defs::ColonistsRules::refined_as_crystals`); for 640 frames it is still a Heavy Portal that trains
+/// nothing; then it is a Star Portal, in place, with the Heavy Portal's damage kept.
 #[test]
-fn a_heavy_portal_upgrades_to_a_star_portal_for_200_crystals_in_640_frames() {
+fn a_heavy_portal_upgrades_to_a_star_portal_for_100_crystals_in_640_frames() {
     let mut t = portal();
     t.at(t.sim().tick() + 1, P1, upgrade(1, UpgradeCommand::Start));
     t.step();
-    assert_eq!(crystals(&t), 800);
+    assert_eq!(crystals(&t), 900);
     t.run(600);
     assert_eq!(kind(&t, 1), HeavyPortal);
     assert!(matches!(

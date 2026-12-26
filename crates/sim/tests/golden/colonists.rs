@@ -282,7 +282,7 @@ impl Script for Players {
 /// [`tech_buildings`]'s last tick, 0:55: the longest Warp In, the Psionic Amplifier's 800 frames, is done.
 const TECH_END: Tick = secs(55.0);
 
-/// The Colonists' six tech buildings (`factions/colonists/economy.md > Warp In > Constructs List`): player 1, with 1000
+/// The Colonists' six tech buildings (`factions/colonists/economy.md > Warp In > Constructs List`): player 1, with 1075
 /// Space Crystals set by a debug command, warps in one of each from six Beacons in tick 2, while four Drones gather
 /// from a patch to an Egress Node. At the end the six stand, and the Drones have delivered.
 pub(crate) fn tech_buildings() -> Game {
@@ -317,7 +317,7 @@ pub(crate) fn tech_buildings() -> Game {
         1,
         player(Command::Debug(DebugCommand::SetResources {
             player: P1,
-            crystals: 1000,
+            crystals: 1075,
             supplies: 0,
             alloys: 0,
             essence: 0,
@@ -348,7 +348,9 @@ pub(crate) fn tech_buildings() -> Game {
                 let o = sim.object(ObjectId(n as u32 + 1)).expect("the Beacon's building");
                 assert_eq!((o.kind, o.is_transforming()), (kind, false), "{kind:?} stands");
             }
-            // The 925 Space Crystals of the six are paid; what the Drones delivered is on top of the 75 left.
+            // The six's 1000 Space Crystals are paid, their Alloys, Essence and Flux charged as Space Crystals
+            // (`sc_sim::defs::ColonistsRules::refined_as_crystals`); what the Drones delivered is on top of the 75
+            // left.
             let bank = sim.player(P1).map_or(0, |p| p.crystals);
             assert!(bank > 75, "the Drones gathered meanwhile: {bank}");
         },
@@ -676,7 +678,7 @@ pub(crate) fn heavy_portal() -> Game {
         },
         expect: |sim| {
             assert_eq!(sim.object(ObjectId(1)).map(|o| o.kind), Some(HeavyPortal));
-            assert_eq!(sim.player(P1).map(|p| p.crystals), Some(350), "paid once");
+            assert_eq!(sim.player(P1).map(|p| p.crystals), Some(400), "paid once");
         },
     }
 }
@@ -760,15 +762,15 @@ pub(crate) fn lancer() -> Game {
 const TRANSPORTER_END: Tick = secs(75.0);
 
 /// The Transporter (`factions/colonists/units/transporter.md`): player 1, with 500 Space Crystals set by a debug
-/// command and a Relay Array standing, has its Robo Portal (1) train a Transporter (7) in tick 3. In tick 1200 it is
-/// moved on, with a Transport on the Lancer (5), far off, Shift-queued after the move; in tick 2080, its energy built
-/// up again, it casts a Transport on the Drone (4) at once. At the end both have arrived beside it.
+/// command and a Relay Array and a Fusion Core (7) standing, has its Robo Portal (1) train a Transporter (8) in tick 3.
+/// In tick 1200 it is moved on, with a Transport on the Lancer (5), far off, Shift-queued after the move; in tick 2080,
+/// its energy built up again, it casts a Transport on the Drone (4) at once. At the end both have arrived beside it.
 pub(crate) fn transporter() -> Game {
-    use ObjectKind::{EgressNode, Lancer, RelayArray, RoboPortal, Storage, Transporter};
+    use ObjectKind::{EgressNode, FusionCore, Lancer, RelayArray, RoboPortal, Storage, Transporter};
     use sc_sim::defs::OnUnitEffect;
     use sc_sim::testing::ScenarioBuilder;
     use sc_sim::{Ability, DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target, Vec2};
-    let (transporter, drone, lancer) = (ObjectId(7), ObjectId(4), ObjectId(5));
+    let (transporter, drone, lancer) = (ObjectId(8), ObjectId(4), ObjectId(5));
     let builder = ScenarioBuilder::new(&open(40, 30))
         .faction(P1, Faction::Colonists)
         .faction(PlayerId(2), Faction::Cults)
@@ -777,7 +779,8 @@ pub(crate) fn transporter() -> Game {
         .spawn(RelayArray, Some(P1), SpawnAt::Tile(TilePos::new(25, 12)))
         .spawn(Drone, Some(P1), SpawnAt::Point(Vec2::new(300.0, 1600.0)))
         .spawn(Lancer, Some(P1), SpawnAt::Point(Vec2::new(2200.0, 1700.0)))
-        .spawn(Storage, Some(PlayerId(2)), SpawnAt::Tile(TilePos::new(36, 1)));
+        .spawn(Storage, Some(PlayerId(2)), SpawnAt::Tile(TilePos::new(36, 1)))
+        .spawn(FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(5, 1)));
     let player = |command| PlayerCommand { player: P1, command };
     let production = |command| {
         player(Command::Production {
@@ -808,7 +811,7 @@ pub(crate) fn transporter() -> Game {
         (3, production(ProductionCommand::Train(Transporter))),
         (
             secs(37.5),
-            order(P1, 7..=7, OrderKind::Move(Target::Point(Vec2::new(1800.0, 1100.0)))),
+            order(P1, 8..=8, OrderKind::Move(Target::Point(Vec2::new(1800.0, 1100.0)))),
         ),
         (
             secs(37.5) + 1,
@@ -839,7 +842,7 @@ pub(crate) fn transporter() -> Game {
         },
         expect: |sim| {
             let at = |id| sim.object(ObjectId(id)).map(|o| o.pos);
-            let carrier = at(7).expect("the Transporter was trained");
+            let carrier = at(8).expect("the Transporter was trained");
             for (what, id) in [("the Lancer", 5), ("the Drone", 4)] {
                 let unit = at(id).unwrap_or_else(|| panic!("{what} stands"));
                 assert!(
@@ -1153,11 +1156,12 @@ pub(crate) fn shield_battery() -> Game {
 const PSION_END: Tick = secs(337.5);
 
 /// The Psion (`factions/colonists/units/psion.md`): player 1, with a Bio Portal (1), an Egress Node (2), a Psionic
-/// Amplifier (3), and 500 Space Crystals and the 150 Flux its price needs set by a debug command, trains one (7) in
-/// tick 3. Player 2's Raptor (4) and Peacekeeper (5) stand in its way, and a Missile Turret (6) far off keeps player 2
-/// in the game. The Psion Disables the Raptor, launches a Phase Anchor and Shifts to it, then Preservations itself
-/// with a Move queued before the cast and another behind it (the stasis drops it; 75 energy takes 3200 ticks to come
-/// back after the Disable), and fights the Peacekeeper in melee.
+/// Amplifier (3), and 500 Space Crystals set by a debug command, of which its price takes 200 (its Essence and Flux as
+/// Space Crystals: `sc_sim::defs::ColonistsRules::refined_as_crystals`), trains one (7) in tick 3. Player 2's Raptor
+/// (4) and Peacekeeper (5) stand in its way, and a Missile Turret (6) far off keeps player 2 in the game. The Psion
+/// Disables the Raptor, launches a Phase Anchor and Shifts to it, then Preservations itself with a Move queued before
+/// the cast and another behind it (the stasis drops it; 75 energy takes 3200 ticks to come back after the Disable), and
+/// fights the Peacekeeper in melee.
 pub(crate) fn psion() -> Game {
     use ObjectKind::{EgressNode, MissileTurret, Peacekeeper, Psion, PsionicAmplifier, Raptor};
     use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
@@ -1204,7 +1208,7 @@ pub(crate) fn psion() -> Game {
                 supplies: 0,
                 alloys: 0,
                 essence: 0,
-                flux: 150,
+                flux: 0,
             })),
         ),
         (

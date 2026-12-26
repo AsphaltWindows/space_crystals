@@ -311,22 +311,36 @@ fn gdo_against(kind: ObjectKind, at: Vec2) -> TestSim {
     t
 }
 
-/// `factions/cults/units/hand_of_heaven.md > Placeholder stats`, its MaxHP: a direct shell of a deployed Artillery
-/// Rig, its circle of 96 su centred on the Hand of Heaven and holding all of it, deals its share of 750 over the hull's
-/// area, side-on (`systems/combat.md > DirectionalArmor`) and past a FullArmor of 0: a fresh one dies of it.
-#[test]
-#[ignore = "at 128 × 68 a direct shell deals 750 × 8704 / (π × 96²), about 225.5, short of its 240 HP; the design's \
-            arithmetic gives about 265 there"]
-fn a_direct_artillery_rig_shell_kills_a_fresh_one() {
+/// A direct shell of player 2's deployed Artillery Rig (3), with Barrel Weapons Level 1 if `barrel_weapons`, on the
+/// Hand of Heaven of [`gdo_against`]: the game after it lands, and the HP it took.
+fn direct_shell(barrel_weapons: bool) -> (TestSim, f32) {
     let mut t = gdo_against(ObjectKind::ArtilleryRigDeployed, centre(18, 6));
+    if barrel_weapons {
+        t.grant_at(1, P2, sc_sim::Tech::BarrelWeaponsL1);
+    }
     order(&mut t, 1, P2, &[3], OrderKind::Attack(id(1)));
     until(&mut t, 400, "the shell", |t| !hits_on(t, 1).is_empty());
     let [(_, attacker, taken)] = hits_on(&t, 1)[..] else {
         panic!("one hit: {:?}", hits_on(&t, 1));
     };
     assert_eq!(attacker, id(3));
-    let expected = 750.0 * 128.0 * 68.0 / (PI * 96.0 * 96.0);
-    assert!((taken - expected).abs() < 0.05, "{taken} for {expected}");
+    (t, taken)
+}
+
+/// `factions/cults/units/hand_of_heaven.md > Placeholder stats`, its MaxHP: a direct shell of a deployed Artillery
+/// Rig, its circle of 96 su centred on the Hand of Heaven and holding all of it, deals its share of its total over the
+/// hull's 128 × 68 su, side-on (`systems/combat.md > DirectionalArmor`) and past a FullArmor of 0. Unupgraded, 750 ×
+/// 8704 / (π × 96²), about 225.5, leaves a fresh one at about 14.5 HP; with Barrel Weapons Level 1, 800 in all
+/// (`factions/gdo/units/artillery_rig.md > Placeholder stats`), about 240.5 kills it.
+#[test]
+fn a_direct_artillery_rig_shell_leaves_a_fresh_one_at_14_5_hp_and_with_barrel_weapons_1_kills_it() {
+    let share = 128.0 * 68.0 / (PI * 96.0 * 96.0);
+    let (t, taken) = direct_shell(false);
+    assert!((taken - 750.0 * share).abs() < 0.05, "{taken} for {}", 750.0 * share);
+    let hp = t.sim().object(id(1)).and_then(|o| o.hp).expect("it stands");
+    assert!((hp - 14.5).abs() < 0.1, "{hp} HP left");
+    let (t, taken) = direct_shell(true);
+    assert!((taken - 800.0 * share).abs() < 0.05, "{taken} for {}", 800.0 * share);
     assert!(taken > 240.0);
     assert!(t.sim().object(id(1)).is_none(), "240 HP: it died");
 }

@@ -8,7 +8,7 @@ use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, PlayerId, ProductionCommand, Rally, SpawnAt, UpgradeCommand,
 };
-use space_crystals::command_ui::feedback::{NO_ESSENCE_TEXT, NO_FLUX_TEXT};
+use space_crystals::command_ui::feedback::{NO_CRYSTALS_TEXT, requires_text};
 use space_crystals::command_ui::{ButtonLook, PanelButton, PanelCommand};
 use space_crystals::hud::command_panel::CommandButton;
 use space_crystals::hud::info_panel::hint::CommandHint;
@@ -157,8 +157,9 @@ fn a_portal_at_its_beacon_capacity_queues_and_starts_once_there_is_room() {
 }
 
 /// The Robo Portal's W is the Observer: greyed without a Relay Array (`Requires a Relay Array`), live once one stands,
-/// where W queues it and pays 75 Space Crystals. A selected Observer's panel has Move, Hold Position, Patrol and Stop
-/// live, Reverse greyed, and no Attack or Attack Ground.
+/// where W queues it and pays 100 Space Crystals (its 50 Essence charged as Space Crystals:
+/// `sc_sim::defs::ColonistsRules::refined_as_crystals`). A selected Observer's panel has Move, Hold Position, Patrol
+/// and Stop live, Reverse greyed, and no Attack or Attack Ground.
 #[test]
 fn the_robo_portals_w_is_the_observer_once_a_relay_array_stands() {
     use ButtonLook::{Common, Disabled};
@@ -185,7 +186,7 @@ fn the_robo_portals_w_is_the_observer_once_a_relay_array_stands() {
         productions(&app),
         [(P1, vec![ROBO_PORTAL], ProductionCommand::Train(ObjectKind::Observer))]
     );
-    assert_eq!(bank(&app), 1000 - 75);
+    assert_eq!(bank(&app), 1000 - 100);
 
     drag(
         &mut app,
@@ -203,11 +204,47 @@ fn the_robo_portals_w_is_the_observer_once_a_relay_array_stands() {
     assert_eq!(look(slot(1, 2)), None, "no Attack Ground");
 }
 
-/// The Bio Portal's E is the Psion, priced in Space Crystals and Flux
-/// (`factions/colonists/units/psion.md > Placeholder stats`): with a Psionic Amplifier, 50 Space Crystals and 149 Flux
-/// it is greyed, E queues nothing and says why, and its hint gives both prices.
+/// The Robo Portal's E is the Transporter (`factions/colonists/units/transporter.md > Unit Prerequisite`): with only a
+/// Relay Array standing it stays greyed, and E queues nothing and says it requires a Fusion Core; once a Fusion Core
+/// stands too it is live, and E queues it and pays 150 Space Crystals (its 100 Essence charged as Space Crystals:
+/// `sc_sim::defs::ColonistsRules::refined_as_crystals`).
 #[test]
-fn the_bio_portals_e_is_greyed_for_want_of_the_psions_flux() {
+fn the_robo_portals_e_stays_greyed_with_only_a_relay_array_standing() {
+    use ButtonLook::{Common, Disabled};
+    let e = |app: &mut App| buttons(app).into_iter().find(|b| b.0 == slot(0, 2)).unwrap();
+    let transporter = PanelButton::Command(PanelCommand::Train(ObjectKind::Transporter));
+    let game = |fusion_core: bool| {
+        let mut builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+            .faction(P1, Faction::Colonists)
+            .spawn(ObjectKind::RoboPortal, Some(P1), SpawnAt::Tile(TilePos::new(16, 12)))
+            .spawn(ObjectKind::RelayArray, Some(P1), SpawnAt::Tile(TilePos::new(40, 30)));
+        if fusion_core {
+            builder = builder.spawn(ObjectKind::FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(48, 30)));
+        }
+        let mut app = game_of(builder.build());
+        set_crystals(&mut app, 1000);
+        click(&mut app, ROBO_PORTAL_AT, &[]);
+        app
+    };
+    let mut app = game(false);
+    assert_eq!(e(&mut app), (slot(0, 2), transporter, Disabled, "TP"));
+    tap(&mut app, &[], KeyE);
+    let fusion_core = requires_text(ObjectKind::FusionCore);
+    assert_eq!((productions(&app), feedback(&app)), (vec![], Some(fusion_core)));
+    let mut app = game(true);
+    assert_eq!(e(&mut app), (slot(0, 2), transporter, Common, "TP"));
+    tap(&mut app, &[], KeyE);
+    let train = ProductionCommand::Train(ObjectKind::Transporter);
+    assert_eq!(productions(&app), [(P1, vec![ROBO_PORTAL], train)]);
+    assert_eq!(bank(&app), 1000 - 150);
+}
+
+/// The Bio Portal's E is the Psion, priced in Essence and Flux (`factions/colonists/units/psion.md > Placeholder
+/// stats`), charged as 200 Space Crystals (`sc_sim::defs::ColonistsRules::refined_as_crystals`): with a Psionic
+/// Amplifier, 199 Space Crystals and 150 Flux it is greyed, E queues nothing and says why, and its hint gives what it
+/// charges and what the bank lacks.
+#[test]
+fn the_bio_portals_e_is_greyed_for_want_of_the_psions_crystals() {
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
         .faction(P1, Faction::Colonists)
         .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)))
@@ -219,11 +256,11 @@ fn the_bio_portals_e_is_greyed_for_want_of_the_psions_flux() {
     let mut app = game_of(builder.build());
     let set = DebugCommand::SetResources {
         player: P1,
-        crystals: 50,
+        crystals: 199,
         supplies: 0,
         alloys: 0,
         essence: 0,
-        flux: 149,
+        flux: 150,
     };
     submit(&mut app, P1, Command::Debug(set));
     app.update();
@@ -234,10 +271,10 @@ fn the_bio_portals_e_is_greyed_for_want_of_the_psions_flux() {
         Some((psion, ButtonLook::Disabled, "PSI"))
     );
     tap(&mut app, &[], KeyE);
-    assert_eq!((productions(&app), feedback(&app)), (vec![], Some(NO_FLUX_TEXT)));
+    assert_eq!((productions(&app), feedback(&app)), (vec![], Some(NO_CRYSTALS_TEXT)));
     assert_eq!(
         hint_over(&mut app, slot(0, 2)).as_deref(),
-        Some("E: Train Psion (50 Space Crystals + 150 Flux)")
+        Some("E: Train Psion (200 Space Crystals; not enough Space Crystals)")
     );
 }
 
@@ -333,7 +370,7 @@ fn the_bio_portals_v_is_live_with_an_empty_queue_and_upgrades_every_selected_por
         [(P1, vec![BIO_A, BIO_B], UpgradeCommand::Start)],
         "one command for both"
     );
-    assert_eq!(before - bank(&app), 300);
+    assert_eq!(before - bank(&app), 200);
 }
 
 /// During an upgrade the portal's production is greyed, its X is Cancel Upgrade, which gives the Space Crystals back,
@@ -344,7 +381,7 @@ fn during_an_upgrade_production_is_greyed_x_cancels_it_and_c_still_rallies() {
     let mut app = upgrade_game(1000);
     click(&mut app, BIO_A_AT, &[]);
     tap(&mut app, &[], KeyV);
-    assert_eq!(bank(&app), 1000 - 150);
+    assert_eq!(bank(&app), 1000 - 100);
     let train = PanelButton::Command(PanelCommand::Train(ObjectKind::SabreLegionnaire));
     assert_eq!(button_at(&mut app, slot(0, 0)), Some((train, Disabled, "SL")));
     let cancel = PanelButton::Command(PanelCommand::CancelUpgrade);
@@ -452,10 +489,12 @@ fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entri
 }
 
 /// The Heavy Portal's W is the Shield Battery, priced in Space Crystals and Essence
-/// (`factions/colonists/units/shield_battery.md`, its cost): with a Fusion Core, a Structural Analyzer, 1000 Space
-/// Crystals and 99 Essence it is greyed, W queues nothing and says why, and its hint gives both prices.
+/// (`factions/colonists/units/shield_battery.md`, its cost), charged as 200 Space Crystals
+/// (`sc_sim::defs::ColonistsRules::refined_as_crystals`): with a Fusion Core, a Structural Analyzer, 199 Space Crystals
+/// and 100 Essence it is greyed, W queues nothing and says why, and its hint gives what it charges and what the bank
+/// lacks.
 #[test]
-fn the_heavy_portals_w_is_greyed_for_want_of_the_shield_batterys_essence() {
+fn the_heavy_portals_w_is_greyed_for_want_of_the_shield_batterys_crystals() {
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
         .faction(P1, Faction::Colonists)
         .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)))
@@ -468,7 +507,7 @@ fn the_heavy_portals_w_is_greyed_for_want_of_the_shield_batterys_essence() {
         )
         .spawn(ObjectKind::FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(48, 30)));
     let mut app = game_of(builder.build());
-    set_banks(&mut app, 1000, 0, 99);
+    set_banks(&mut app, 199, 0, 100);
     click(&mut app, HEAVY_AT, &[]);
     let battery = PanelButton::Command(PanelCommand::Train(ObjectKind::ShieldBattery));
     assert_eq!(
@@ -476,10 +515,10 @@ fn the_heavy_portals_w_is_greyed_for_want_of_the_shield_batterys_essence() {
         Some((battery, ButtonLook::Disabled, "SB"))
     );
     tap(&mut app, &[], KeyW);
-    assert_eq!((productions(&app), feedback(&app)), (vec![], Some(NO_ESSENCE_TEXT)));
+    assert_eq!((productions(&app), feedback(&app)), (vec![], Some(NO_CRYSTALS_TEXT)));
     assert_eq!(
         hint_over(&mut app, slot(0, 1)).as_deref(),
-        Some("W: Train Shield Battery (100 Space Crystals + 100 Essence)")
+        Some("W: Train Shield Battery (200 Space Crystals; not enough Space Crystals)")
     );
 }
 

@@ -61,10 +61,10 @@ fn the_recruits_panel_shows_every_letter() {
 /// BuildMenu[Advanced]; Z returns to DefaultState). With 250 Space Crystals: W opens the Basic menu, Q Recruitment Hall
 /// greyed for the bank, W Storage, A Armory (a Storage stands), S Gunworks (an Armory stands), D Garrison (an Armory
 /// stands) and X Altar (a Storage stands), whose placement X enters and Z leaves for the menu; each Build's hint names
-/// its price. Z goes back; E opens the Advanced menu: A Junkyard, which an Armory allows and whose placement A enters
-/// (W then A places a Junkyard (greyed without an Armory), E then A since) and Z leaves for the menu; S Grease Pit
-/// and F Scrap Hangar, D Airstrip, X Temple, C Cathedral and V Shrine greyed by the gate for their TechPrerequisites, a
-/// Junkyard, an Airstrip, an Altar and a Temple, which they name when pressed.
+/// its price, and the Hall's what the bank lacks. Z goes back; E opens the Advanced menu: A Junkyard, which an Armory
+/// allows and whose placement A enters (W then A places a Junkyard (greyed without an Armory), E then A since) and Z
+/// leaves for the menu; S Grease Pit and F Scrap Hangar, D Airstrip, X Temple, C Cathedral and V Shrine greyed by the
+/// gate for their TechPrerequisites, a Junkyard, an Airstrip, an Altar and a Temple, which they name when pressed.
 #[test]
 fn the_construct_menus_keep_their_slots_greying_what_cant_be_built() {
     use ButtonLook::{Back, Common, Disabled};
@@ -87,7 +87,10 @@ fn the_construct_menus_keep_their_slots_greying_what_cant_be_built() {
         ]
     );
     let hints = [
-        (q(), "Q: Build Recruitment Hall (300 Space Crystals)"),
+        (
+            q(),
+            "Q: Build Recruitment Hall (300 Space Crystals; not enough Space Crystals)",
+        ),
         (w(), "W: Build Storage (100 Space Crystals)"),
         (a(), "A: Build Armory (200 Space Crystals)"),
         (s(), "S: Build Gunworks (150 Space Crystals)"),

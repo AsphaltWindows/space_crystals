@@ -90,12 +90,12 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
 /// `factions/colonists/units/demolisher.md > Placeholder stats`: the Heavy Portal's R, once a Structural Analyzer stands.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Demolisher,
-    cost: 250,
-    frames: secs(35.0),
+    cost: 100,
+    frames: secs(25.0),
     requires: &[ObjectKind::StructuralAnalyzer],
     supplies: 0,
     flux: 0,
-    alloys: 0,
+    alloys: 150,
     essence: 0,
 };
 
@@ -150,5 +150,8 @@ mod tests {
             heavy.production.and_then(|p| p.recipe(ObjectKind::Demolisher)),
             Some(&RECIPE)
         );
+        // `factions/colonists/units/demolisher.md > Placeholder stats`.
+        assert_eq!((RECIPE.cost, RECIPE.alloys, RECIPE.frames), (100, 150, 800));
+        assert_eq!((RECIPE.supplies, RECIPE.flux, RECIPE.essence), (0, 0, 0));
     }
 }

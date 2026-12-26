@@ -7,9 +7,10 @@
 //!   [`Reject::ResearchUnderWay`]); the previous level completed (`core/tech_and_research.md > Tech Prerequisites >
 //!   Research Prerequisites`; [`Reject::RequiresTech`]); the structures it requires, at queue only (**checked only when
 //!   it is queued**; [`Reject::Requires`], `crate::tech`); the Syndicate's Tunnel tier, at queue only
-//!   (`factions/syndicate/overview.md > Research`; [`Reject::RequiresTunnelTier`], `Sim::owns_tunnel_tier`); then room in a queue and the cost, its Space Crystals and
-//!   then its Supplies, deducted when the technology is queued (Shared Rules 2), as a unit's are. One structure takes
-//!   it: of several, the one with the least work queued, ties by id (the order, `Sim::serve`'s).
+//!   (`factions/syndicate/overview.md > Research`; [`Reject::RequiresTunnelTier`], `Sim::owns_tunnel_tier`); then room
+//!   in a queue and the cost, its Space Crystals, Supplies, Flux, Alloys and Essence, deducted when the technology is
+//!   queued (Shared Rules 2), as a unit's are. One structure takes it: of several, the one with the least work queued,
+//!   ties by id (the order, `Sim::serve`'s).
 //! - **Progress** (`Sim::step_production`): a staffed building's research gains one `RATIO_ONE` a frame for each unit
 //!   staffing it ([`Sim::staff`]), none without one (`core/tech_and_research.md > Research > Faction Exceptions > Cults
 //!   — research is staffed by Recruits`); an unstaffed building pauses. Exact in integers: Enhanced Constitution Level
@@ -26,13 +27,14 @@
 //!   the producers' step, so before an Altar's unit that comes out in the same tick is augmented (`Sim::step_holding`,
 //!   `Sim::augment`): the research level at that moment counts, including research finishing that frame.
 //! - **X and destruction** are every entry's (`Sim::apply_production`, `Sim::refund_production`): the full cost back,
-//!   Supplies included (Shared Rules 6 and 7), the staff evacuated as from any building that holds units (`sim/holding/evacuation.rs`).
-//!   Losing the Temple or the Cathedral later revokes nothing (Shared Rules 8, and `core/tech_and_research.md > Tech
-//!   Prerequisites > Research Prerequisites`).
+//!   every resource of it included (Shared Rules 6 and 7), the staff evacuated as from any building that holds units
+//!   (`sim/holding/evacuation.rs`). Losing the Temple or the Cathedral later revokes nothing (Shared Rules 8, and
+//!   `core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`).
 
 use super::{ProductionPlan, producer};
 use crate::augmentation::{Levels, Research, follow_max};
 use crate::defs::{PoolUse, ResearchDef, ResearchLine, Tech};
+use crate::economy::price::tech_price;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::network::Place;
@@ -76,8 +78,8 @@ impl Sim {
     /// The gate's rule for a `ProductionCommand::Research` of `tech` from `player` to `producers`, theirs (module
     /// docs): [`Reject::CannotResearch`] if none of them offers it, then its checks, each refusing the whole command,
     /// then the structure that takes it, the one with room in its queue (`ResearchDef::queue`, else
-    /// [`Reject::QueueFull`]) and the least work queued, if the bank covers the cost
-    /// ([`Reject::InsufficientCrystals`], then [`Reject::InsufficientSupplies`]).
+    /// [`Reject::QueueFull`]) and the least work queued, if the banks cover the cost in every resource
+    /// (`economy::price::tech_price`; [`Reject::insufficient`]: the first bank short).
     pub(super) fn plan_research(
         &self,
         player: PlayerId,
@@ -113,11 +115,8 @@ impl Sim {
         let Some((_, id)) = with_room.min() else {
             return Err(Reject::QueueFull);
         };
-        if p.purse().crystals < def.cost {
-            return Err(Reject::InsufficientCrystals);
-        }
-        if p.purse().supplies < def.supplies {
-            return Err(Reject::InsufficientSupplies);
+        if let Some(short) = Reject::insufficient(tech_price(tech).shortfall(p.purse())) {
+            return Err(short);
         }
         Ok(ProductionPlan::Train {
             entry: QueueEntry::Research { tech },

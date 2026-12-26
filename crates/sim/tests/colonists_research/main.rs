@@ -156,7 +156,8 @@ fn adaptive_suits_1_costs_100_and_takes_960_frames_at_a_structural_analyzer() {
 }
 
 /// Level 2 is refused until Level 1 completes (`Reject::RequiresTech`), and then needs no other building: the
-/// Structural Analyzer alone takes it, at its price of 175 Space Crystals.
+/// Structural Analyzer alone takes it, at its price of 100 Space Crystals and 100 Alloys, charged as 200 Space Crystals
+/// (`sc_sim::defs::ColonistsRules::refined_as_crystals`).
 #[test]
 fn level_2_is_refused_until_level_1_completes_and_needs_no_building() {
     let mut t = colonists();
@@ -172,7 +173,7 @@ fn level_2_is_refused_until_level_1_completes_and_needs_no_building() {
         research_to_completion(&mut t, ANALYZER, Tech::AdaptiveSuitsL2, 2600),
         2400
     );
-    assert_eq!(crystals(&t), before - 175);
+    assert_eq!(crystals(&t), before - 200);
 }
 
 /// After Adaptive Plating 1 a Drone's armour is +1/+1 and a Demolisher's +1/+2, the units made before it and those

@@ -6,7 +6,7 @@ use super::capabilities;
 use super::construction::Resolved;
 use super::gate::Reject;
 use crate::defs::ObjectKind;
-use crate::economy::{Price, RATIO_ONE, Refund};
+use crate::economy::{RATIO_ONE, Refund};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::{Object, Placement};
@@ -34,8 +34,9 @@ impl Sim {
     /// one Beacon of the player's ([`Sim::warper`]), complete, not transforming ([`Reject::ConstructorBusy`]: a
     /// Beacon still being deployed); `kind` on its Constructs List ([`Reject::CannotConstruct`]); what its
     /// entry and the building require owned ([`Reject::Requires`], `crate::tech`: Warp In begun,
-    /// `core/tech_and_research.md > Tech Prerequisites > Check Timing`); a bank that covers the cost as the command
-    /// applies, after the earlier commands of the tick ([`Reject::InsufficientCrystals`]); and the footprint, derived
+    /// `core/tech_and_research.md > Tech Prerequisites > Check Timing`); banks that cover the cost in every resource it
+    /// charges as the command applies, after the earlier commands of the tick (`Recipe::price`, `Price::charged`;
+    /// [`Reject::insufficient`]: the first bank short); and the footprint, derived
     /// from the Beacon ([`transform::warp_in_footprint`]), allowed for a Warp In by the placement
     /// check ([`Sim::warp_in_check`]: else [`Reject::Unplaceable`] with its first problem, a tile out of the player's
     /// sight included).
@@ -54,8 +55,9 @@ impl Sim {
         }
         let recipe = transform::warp_in_recipe(o.kind, kind).ok_or(Reject::CannotConstruct(kind))?;
         self.check_requires(player, tech::recipe_requires(recipe))?;
-        if self.player(player).is_none_or(|p| p.purse().crystals < recipe.cost) {
-            return Err(Reject::InsufficientCrystals);
+        let purse = self.player(player).ok_or(Reject::UnknownPlayer(player))?.purse();
+        if let Some(short) = Reject::insufficient(recipe.price().charged().shortfall(purse)) {
+            return Err(short);
         }
         let check = self
             .warp_in_check(beacon, kind, orientation)
@@ -88,7 +90,7 @@ impl Sim {
 
     /// Beacon `beacon` of `player`'s, checked by the gate, warps in `kind` at `placement`
     /// (`factions/colonists/economy.md > Warp In Command`): the Beacon transforms in place into the selected building,
-    /// the bank pays the cost (`factions/colonists/economy.md > Constructs List`), and
+    /// the banks pay the cost as charged, every resource of it (`factions/colonists/economy.md > Constructs List`), and
     /// the Beacon becomes the building from this frame on ([`Sim::change_kind`]), on its footprint,
     /// with its functions held back ([`hold_back`]) and its HP and Shields as they were: at no frame done, their maxima
     /// are still the Beacon's (`factions/colonists/economy.md > HP/Shields Interpolation`).
@@ -104,7 +106,7 @@ impl Sim {
             return;
         };
         // The gate made sure that the bank pays for it.
-        if !bank.pay(Price::of_crystals(recipe.cost)) {
+        if !bank.pay(recipe.price().charged()) {
             return;
         }
         self.change_kind(beacon, kind, Some(placement));
@@ -118,7 +120,8 @@ impl Sim {
     }
 
     /// Object `id` gives up its transformation (`factions/colonists/economy.md > Cancel Warp In`): its owner gets back
-    /// [`Refund::Ready`] of what it paid, with a `SimEvent::TransformCancelled`; it turns back into what it was where
+    /// [`Refund::Ready`] of what it paid, of each resource rounded down by itself ([`Refund::of_price`]), with a
+    /// `SimEvent::TransformCancelled`; it turns back into what it was where
     /// it stood ([`Sim::change_kind`]: its old footprint, or for a unit where it is), its capabilities as that kind's;
     /// and it keeps the fraction of its HP it had, at least 1 ([`keep_fraction`], `Construction::min_hp_after_cancel`),
     /// and the same fraction of its Shields, with no minimum. Nothing for an object that isn't an owned one
@@ -146,9 +149,9 @@ impl Sim {
             (Some(shields), Some(max), Some(restored)) => Some(keep_fraction(shields, max, restored)),
             _ => restored,
         };
-        let refund = Refund::Ready.of(t.paid);
+        let refund = Refund::Ready.of_price(t.paid);
         if let Some(bank) = self.players.iter_mut().find(|p| p.id == owner) {
-            bank.refund(Price::of_crystals(refund));
+            bank.refund(refund);
         }
         self.events.push(SimEvent::TransformCancelled { id, kind, refund });
         self.change_kind(id, t.from, t.from_placement);

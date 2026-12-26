@@ -16,7 +16,7 @@
 //!   drives off in the missile's flight dodges it;
 //! - `reveal`: fired from beyond the target's owner's sight, with a spotter, it is revealed to that owner when the
 //!   missile lands, not at the launch;
-//! - `production`: W at the Junkyard takes three free Recruits of the kind and 150 Space Crystals, and 960 ticks later
+//! - `production`: W at the Junkyard takes three free Recruits of the kind and 150 Space Crystals, and 320 ticks later
 //!   one comes out a Hand of Heaven at full HP, the other two gone into it; with two inside W is refused; X refunds.
 //!
 //! Every `TestSim` game runs under the invariants, the tracked invariant S1 among them. Units are spawned directly,

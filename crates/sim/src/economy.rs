@@ -118,6 +118,18 @@ impl Refund {
             }
         }
     }
+
+    /// What it gives back of a `price` in several resources: [`Refund::of`] each figure, each rounded down by itself.
+    pub fn of_price(self, price: Price) -> Price {
+        Price {
+            crystals: self.of(price.crystals),
+            supplies: self.of(price.supplies),
+            flux: self.of(price.flux),
+            alloys: self.of(price.alloys),
+            essence: self.of(price.essence),
+            recruits: self.of(price.recruits),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -136,5 +148,15 @@ mod tests {
         assert_eq!(Refund::Expansion.of(u32::MAX), 3_221_225_471);
         assert_eq!(Refund::Ready.of(u32::MAX), 3_221_225_471);
         assert_eq!((Refund::Ready.of(0), Refund::Ready.of(1)), (0, 0));
+        // Each figure by itself: 75% of 75 and of 50, rounded down each, not of their sum.
+        let price = Price {
+            crystals: 75,
+            essence: 50,
+            flux: 75,
+            ..Price::default()
+        };
+        let back = Refund::Ready.of_price(price);
+        assert_eq!((back.crystals, back.essence, back.flux, back.alloys), (56, 37, 56, 0));
+        assert_eq!(Refund::Full.of_price(price), price);
     }
 }

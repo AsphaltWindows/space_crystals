@@ -138,12 +138,12 @@ fn completions(t: &TestSim) -> Vec<(Tick, u32, ObjectKind)> {
         .collect()
 }
 
-/// The `TransformCancelled` events so far: tick, object, kind, refund.
+/// The `TransformCancelled` events so far: tick, object, kind, refund of Space Crystals.
 fn cancellations(t: &TestSim) -> Vec<(Tick, u32, ObjectKind, u32)> {
     t.events()
         .iter()
         .filter_map(|(tick, e)| match e {
-            SimEvent::TransformCancelled { id, kind, refund } => Some((*tick, id.0, *kind, *refund)),
+            SimEvent::TransformCancelled { id, kind, refund } => Some((*tick, id.0, *kind, refund.crystals)),
             _ => None,
         })
         .collect()
@@ -236,7 +236,7 @@ const BUILDINGS: [Building; 3] = [
     Building {
         kind: BioPortal,
         origin: (8, 6),
-        cost: 150,
+        cost: 100,
         frames: 960,
         unit: Some(ObjectKind::SabreLegionnaire),
     },

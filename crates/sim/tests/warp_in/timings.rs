@@ -37,7 +37,7 @@ fn warp_ins_take_their_warp_in_time_and_work_from_the_next_tick() {
         );
         let w = transform(&t, 1);
         assert_eq!(
-            (w.from, w.paid, w.progress.total, w.frames_done()),
+            (w.from, w.paid.crystals, w.progress.total, w.frames_done()),
             (Beacon, cost, frames, 1)
         );
         assert_eq!(w.from_placement.map(|p| p.origin), Some(at(8, 6)));

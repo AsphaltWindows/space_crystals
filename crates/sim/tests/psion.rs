@@ -105,18 +105,19 @@ fn hits(t: &TestSim) -> Vec<(Tick, u32, u32, f32)> {
         .collect()
 }
 
-/// The Bio Portal's E trains a Psion for 50 Space Crystals and 150 Flux, both paid as it is queued, once a Psionic
-/// Amplifier stands; without one the order is refused. It takes 240 frames, as the Bio Portal's Legionnaire does
+/// The Bio Portal's E trains a Psion for its 50 Essence and 150 Flux, charged as 200 Space Crystals
+/// (`sc_sim::defs::ColonistsRules::refined_as_crystals`) and paid as it is queued, once a Psionic Amplifier stands;
+/// without one the order is refused. It takes 240 frames, as the Bio Portal's Legionnaire does
 /// (`factions/colonists/structures/bio_portal.md > Produces`).
 #[test]
-fn the_bio_portal_trains_it_for_50_crystals_and_150_flux_in_240_frames_needing_a_psionic_amplifier() {
+fn the_bio_portal_trains_it_for_200_crystals_in_240_frames_needing_a_psionic_amplifier() {
     let command = PlayerCommand {
         player: P1,
         command: train_command(Psion),
     };
-    let t = portal(false, 50, 150);
+    let t = portal(false, 200, 0);
     assert_eq!(t.sim().validate(&command), Err(Reject::Requires(PsionicAmplifier)));
-    let mut t = portal(true, 50, 150);
+    let mut t = portal(true, 200, 0);
     assert_eq!(t.sim().validate(&command), Ok(()));
     t.at(t.sim().tick() + 1, P1, train_command(Psion));
     t.step();
@@ -129,26 +130,27 @@ fn the_bio_portal_trains_it_for_50_crystals_and_150_flux_in_240_frames_needing_a
     assert_eq!((psion, legionnaire), (480, 480));
 }
 
-/// With 149 Flux the Bio Portal refuses the Psion (`Reject::InsufficientFlux`): nothing is queued or paid.
+/// With 199 Space Crystals the Bio Portal refuses the Psion (`Reject::InsufficientCrystals`), whatever Flux the bank
+/// holds: nothing is queued or paid.
 #[test]
-fn with_149_flux_the_psion_is_refused() {
-    let mut t = portal(true, 50, 149);
+fn with_199_crystals_the_psion_is_refused() {
+    let mut t = portal(true, 199, 150);
     let command = PlayerCommand {
         player: P1,
         command: train_command(Psion),
     };
-    assert_eq!(t.sim().validate(&command), Err(Reject::InsufficientFlux));
+    assert_eq!(t.sim().validate(&command), Err(Reject::InsufficientCrystals));
     t.at(t.sim().tick() + 1, P1, train_command(Psion));
     t.run(10);
-    assert_eq!(bank(&t), (50, 149));
+    assert_eq!(bank(&t), (199, 150));
     let queued = |e: &SimEvent| matches!(e, SimEvent::ProductionQueued { .. });
     assert!(!t.events().iter().any(|(_, e)| queued(e)));
 }
 
-/// Cancelling a queued Psion refunds its 50 Space Crystals and its 150 Flux.
+/// Cancelling a queued Psion refunds the 200 Space Crystals it was charged.
 #[test]
-fn a_cancel_refunds_its_50_crystals_and_150_flux() {
-    let mut t = portal(true, 50, 150);
+fn a_cancel_refunds_its_200_crystals() {
+    let mut t = portal(true, 200, 0);
     let tick = t.sim().tick();
     t.at(tick + 1, P1, train_command(Psion));
     let cancel = Command::Production {
@@ -159,13 +161,13 @@ fn a_cancel_refunds_its_50_crystals_and_150_flux() {
     t.run_until(tick + 9);
     assert_eq!(bank(&t), (0, 0));
     t.run_until(tick + 10);
-    assert_eq!(bank(&t), (50, 150));
+    assert_eq!(bank(&t), (200, 0));
     let cancelled = |e: &SimEvent| {
         matches!(
             e,
             SimEvent::ProductionCancelled {
                 kind: Psion,
-                refund: 50,
+                refund: 200,
                 ..
             }
         )
@@ -173,11 +175,11 @@ fn a_cancel_refunds_its_50_crystals_and_150_flux() {
     assert!(t.events().iter().any(|(_, e)| cancelled(e)));
 }
 
-/// A Bio Portal destroyed with two Psions queued, one in production and one waiting, refunds both in full, Space
-/// Crystals and Flux. A debug removal stands for the destruction.
+/// A Bio Portal destroyed with two Psions queued, one in production and one waiting, refunds both in full. A debug
+/// removal stands for the destruction.
 #[test]
-fn a_destroyed_portal_refunds_its_queued_psions_crystals_and_flux() {
-    let mut t = portal(true, 100, 300);
+fn a_destroyed_portal_refunds_its_queued_psions() {
+    let mut t = portal(true, 400, 0);
     let tick = t.sim().tick();
     t.at(tick + 1, P1, train_command(Psion));
     t.at(tick + 1, P1, train_command(Psion));
@@ -185,7 +187,7 @@ fn a_destroyed_portal_refunds_its_queued_psions_crystals_and_flux() {
     t.run_until(tick + 9);
     assert_eq!(bank(&t), (0, 0));
     t.run_until(tick + 10);
-    assert_eq!(bank(&t), (100, 300));
+    assert_eq!(bank(&t), (400, 0));
 }
 
 /// The placeholder stats, as the sim holds a spawned one.

@@ -6,8 +6,9 @@
 //!   has an upgrade (`StructureDef::upgrade`), as an order's units are found (`Sim::own_units`); none is
 //!   [`Reject::NoUpgrade`]. A **Start** goes, in id order, to each that is finished ([`Reject::NotFinished`]), isn't
 //!   upgrading ([`Reject::Upgrading`]), has an empty build queue ([`Reject::QueueNotEmpty`]) and whose upgrade's
-//!   required types its player owns ([`Reject::Requires`]), while the bank pays for it, each counting what the ones
-//!   before it took ([`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`]), as group production
+//!   required types its player owns ([`Reject::Requires`]), while the banks pay for it in every resource its price
+//!   charges (`Recipe::price`, `Price::charged`), each counting what the ones before it took
+//!   ([`Reject::insufficient`]: the first bank short), as group production
 //!   (`systems/controls/selection.md > SelectionGroup > No smart-casting`). None starting, the refusal is the bank's
 //!   if one could have started with more, else the first building's. A **Cancel** goes to each that upgrades
 //!   ([`Reject::NotUpgrading`]).
@@ -19,14 +20,15 @@
 //!   placement), the grids synced with its footprint (`paths::sync`: after phase 5b); the current HP and Shields move
 //!   with the maxima (`transform::follow_max`); the rally point is kept; a `SimEvent::StageUpgradeCompleted` after the
 //!   `KindChanged`.
-//! - **Cancel** ([`Sim::cancel_stage_upgrades`]): what was paid goes back; a `SimEvent::StageUpgradeCancelled`.
+//! - **Cancel** ([`Sim::cancel_stage_upgrades`]): what was paid goes back in full, each resource in its own bank
+//!   ([`Refund::Full`]); a `SimEvent::StageUpgradeCancelled`.
 //! - **Destroyed during it**: the upgrade leaves with the object, unrefunded.
 
 use super::Sim;
 use super::gate::{Checked, Reject};
 use crate::augmentation::Research;
 use crate::command::UpgradeCommand;
-use crate::economy::Price;
+use crate::economy::Refund;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::paths;
@@ -55,8 +57,7 @@ impl Sim {
             return Ok(Checked::CancelStageUpgrades { buildings });
         }
         let bank = self.player(player).ok_or(Reject::UnknownPlayer(player))?;
-        let purse = bank.purse();
-        let (mut crystals, mut supplies) = (purse.crystals, purse.supplies);
+        let mut purse = bank.purse();
         let (mut refused, mut short) = (None, None);
         let mut starting = Vec::new();
         for id in buildings {
@@ -75,13 +76,10 @@ impl Sim {
             };
             if let Some(refusal) = refusal {
                 refused.get_or_insert(refusal);
-            } else if crystals < recipe.cost {
-                short.get_or_insert(Reject::InsufficientCrystals);
-            } else if supplies < recipe.supplies {
-                short.get_or_insert(Reject::InsufficientSupplies);
+            } else if let Some(lacking) = Reject::insufficient(recipe.price().charged().shortfall(purse)) {
+                short.get_or_insert(lacking);
             } else {
-                crystals -= recipe.cost;
-                supplies -= recipe.supplies;
+                purse = purse.less(recipe.price().charged());
                 starting.push(id);
             }
         }
@@ -105,12 +103,7 @@ impl Sim {
             let Some(bank) = self.players.iter_mut().find(|p| p.id == player) else {
                 return;
             };
-            let price = Price {
-                crystals: recipe.cost,
-                supplies: recipe.supplies,
-                ..Price::default()
-            };
-            if !bank.pay(price) {
+            if !bank.pay(recipe.price().charged()) {
                 continue;
             }
             if let Some(o) = self.objects.get_mut(&id) {
@@ -168,18 +161,14 @@ impl Sim {
             let (Some(owner), Some(upgrade)) = (o.owner, o.stage_upgrade.take()) else {
                 continue;
             };
+            let refund = Refund::Full.of_price(upgrade.paid);
             if let Some(bank) = self.players.iter_mut().find(|p| p.id == owner) {
-                bank.refund(Price {
-                    crystals: upgrade.crystals,
-                    supplies: upgrade.supplies,
-                    ..Price::default()
-                });
+                bank.refund(refund);
             }
             self.events.push(SimEvent::StageUpgradeCancelled {
                 id,
                 to: upgrade.to,
-                crystals: upgrade.crystals,
-                supplies: upgrade.supplies,
+                refund,
             });
         }
     }

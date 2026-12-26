@@ -2,6 +2,7 @@
 //! ([`panel`](fn@panel)), what pressing it does ([`press`]) and who receives its command ([`recipients`]).
 
 use sc_sim::construction::site::BuildPrice;
+use sc_sim::economy::Price;
 use sc_sim::{
     Ability, AreaAbility, ConstructionCommand, Constructor, HoldCommand, ObjectId, ObjectKind, OrderKind, PlayerId,
     ProductionCommand, Progress, RecruitKind, Sim, TunnelCommand, UpgradeCommand, construction, holding,
@@ -69,6 +70,9 @@ pub struct PanelSlot {
     /// Space Crystals), and a Tunnel's Upgrade, in Supplies, and a pool building's training, in Space Crystals, which
     /// the InfoPanel's hint for the button shows (`crate::hud::info_panel::hint`); none on the other buttons.
     pub price: Option<BuildPrice>,
+    /// What the player's banks lack of `price`, every resource short ([`Conditions::lacking`]), which the hint names
+    /// too; none while they cover it, and on a button without a price.
+    pub lacking: Option<Price>,
     /// The progress a Place button shows on its bar while its building is constructed ([`progress`]), and a Build Drone
     /// while its drone is bought, the sim's; none on the other buttons, on a Place button once its building is ready,
     /// and on a Build Drone while nothing is bought.
@@ -247,6 +251,7 @@ pub fn panel(selection: &Selection, interface: InterfaceState, conditions: &Cond
                 why,
                 count,
                 price: conditions.price(command),
+                lacking: conditions.lacking(command),
                 progress: progress(active.kind, command, conditions),
                 cooldown: conditions.cooldown(command),
             },
@@ -259,6 +264,7 @@ pub fn panel(selection: &Selection, interface: InterfaceState, conditions: &Cond
             why: None,
             count: None,
             price: None,
+            lacking: None,
             progress: None,
             cooldown: None,
         };

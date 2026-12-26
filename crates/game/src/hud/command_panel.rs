@@ -353,6 +353,7 @@ mod tests {
                 why: None,
                 count: None,
                 price: None,
+                lacking: None,
                 progress: None,
                 cooldown: None,
             }

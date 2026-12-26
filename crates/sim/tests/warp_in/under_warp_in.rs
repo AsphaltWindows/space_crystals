@@ -109,7 +109,7 @@ fn a_building_being_warped_in_keeps_its_owner_undefeated() {
 /// left it, and no refund event is sent.
 #[test]
 fn a_portal_destroyed_mid_warp_in_refunds_nothing() {
-    for (kind, cost, frames) in [(RoboPortal, 250, 1280), (BioPortal, 150, 960)] {
+    for (kind, cost, frames) in [(RoboPortal, 250, 1280), (BioPortal, 100, 960)] {
         let mut builder = colonists(ScenarioBuilder::new(&flat(24, 16)))
             .spawn(Beacon, Some(P1), tile(8, 6)) // 1
             .spawn(Generator, Some(P1), tile(1, 1)) // 2: player 1 stays in the game

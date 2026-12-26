@@ -319,8 +319,11 @@ pub(crate) fn refund_in(e: &SimEvent, resource: Resource, own: &BTreeSet<ObjectI
         | SimEvent::ProductionCancelled {
             producer: by, refund, ..
         }
-        | SimEvent::TransformCancelled { id: by, refund, .. }
         | SimEvent::ExpansionCancelled { tunnel: by, refund, .. } => (by, in_one(Resource::Crystals, refund)),
+        SimEvent::TransformCancelled { id: by, refund, .. } => match resource {
+            Resource::Crystals => (by, refund.crystals),
+            Resource::Supplies => (by, refund.supplies),
+        },
         SimEvent::BuildRefunded {
             worker: by,
             kind,

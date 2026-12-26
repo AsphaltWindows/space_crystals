@@ -113,14 +113,7 @@ impl Sim {
             } => {
                 for (id, units) in accepted {
                     let price = self.objects.get(&id).and_then(producer);
-                    let Some(price) = price.map(|(_, def)| Price {
-                        crystals: entry.cost(def),
-                        supplies: entry.supplies(def),
-                        flux: entry.flux(def),
-                        alloys: entry.alloys(def),
-                        essence: entry.essence(def),
-                        recruits: 0,
-                    }) else {
+                    let Some(price) = price.map(|(_, def)| entry.price(def)) else {
                         continue;
                     };
                     let event = match (entry, units.first()) {
@@ -170,23 +163,12 @@ impl Sim {
                     // refund. A pool producer's entry returns its reserved Recruit to StoredRecruits
                     // (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). Its Supplies, Flux,
                     // Alloys and Essence are refunded with its crystals.
-                    let refund = Refund::Full.of(def.map_or(0, |def| entry.cost(def)));
-                    let supplies = Refund::Full.of(def.map_or(0, |def| entry.supplies(def)));
-                    let flux = Refund::Full.of(def.map_or(0, |def| entry.flux(def)));
-                    let alloys = Refund::Full.of(def.map_or(0, |def| entry.alloys(def)));
-                    let essence = Refund::Full.of(def.map_or(0, |def| entry.essence(def)));
+                    let refund = Refund::Full.of_price(def.map_or(Price::default(), |def| entry.price(def)));
                     if let Some(p) = self.players.iter_mut().find(|p| p.id == player) {
-                        p.refund(Price {
-                            crystals: refund,
-                            supplies,
-                            flux,
-                            alloys,
-                            essence,
-                            recruits: 0,
-                        });
+                        p.refund(refund);
                     }
                     self.unreserve(&reserved);
-                    self.events.extend(cancelled(id, entry, &reserved, refund));
+                    self.events.extend(cancelled(id, entry, &reserved, refund.crystals));
                 }
             }
             ProductionPlan::SetRally(producers, target) => {
@@ -224,24 +206,13 @@ impl Sim {
         };
         let owner = o.owner;
         for (entry, reserved) in production.take_queue() {
-            let refund = Refund::Full.of(entry.cost(def));
             // Its Supplies, Flux, Alloys and Essence with its crystals, as if cancelled.
-            let supplies = Refund::Full.of(entry.supplies(def));
-            let flux = Refund::Full.of(entry.flux(def));
-            let alloys = Refund::Full.of(entry.alloys(def));
-            let essence = Refund::Full.of(entry.essence(def));
+            let refund = Refund::Full.of_price(entry.price(def));
             if let Some(p) = self.players.iter_mut().find(|p| Some(p.id) == owner) {
-                p.refund(Price {
-                    crystals: refund,
-                    supplies,
-                    flux,
-                    alloys,
-                    essence,
-                    recruits: 0,
-                });
+                p.refund(refund);
             }
             self.unreserve(&reserved);
-            self.events.extend(cancelled(id, entry, &reserved, refund));
+            self.events.extend(cancelled(id, entry, &reserved, refund.crystals));
         }
     }
 }

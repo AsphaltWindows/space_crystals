@@ -13,29 +13,58 @@
 //! gives it its effect.
 
 use crate::defs::{Effect, Job, ObjectKind, PoolUse, Ratio, ResearchLine, Tech, TechDef};
+use crate::economy::Price;
 use crate::units::secs;
 
-/// A level's price in Space Crystals and its time in frames: the other factions' prices, the same for every line
-/// (`core/tech_and_research.md > Research`), as a placeholder until the Colonists' own numbers pass
-/// (`factions/colonists/structures/fusion_core.md > Research`). The Colonists pay no Supplies.
-const L1: (u32, u32) = (100, secs(60.0));
-const L2: (u32, u32) = (175, secs(75.0));
-const L3: (u32, u32) = (250, secs(90.0));
+/// Every level's Space Crystals, and the amount of its building's refined resource from Level 2 and of Flux at Level 3
+/// (`factions/colonists/structures/README.md > Upgrade Layout`). The Colonists pay no Supplies.
+const LEVEL_CRYSTALS: u32 = 100;
+const LEVEL_REFINED: u32 = 100;
 
-/// A one-off's price: the other factions' one-off price, as [`L1`] (`factions/colonists/structures/fusion_core.md >
-/// Research`).
-const ONE_OFF: (u32, u32) = (150, secs(60.0));
+/// The levels' times in frames, Level 1 to 3 (`factions/colonists/structures/README.md > Upgrade Layout`).
+const LEVEL_FRAMES: [u32; 3] = [secs(60.0), secs(75.0), secs(90.0)];
+
+/// Whether `line`'s building costs Essence, the Fusion Core's two lines, rather than Alloys, the Exophysics Engine's
+/// and the Structural Analyzer's (`factions/colonists/structures/README.md > Upgrade Layout`): the refined resource
+/// its Levels 2 and 3 cost.
+const fn costs_essence(line: ResearchLine) -> bool {
+    matches!(line, ResearchLine::ShieldGenerators | ResearchLine::EnergyWeapons)
+}
+
+/// A one-off's time in frames (`factions/colonists/structures/README.md > Upgrade Layout`).
+const ONE_OFF_FRAMES: u32 = secs(60.0);
+
+/// A one-off's price in the order Space Crystals, Alloys, Essence, Flux (`factions/colonists/structures/README.md >
+/// Upgrade Layout`, its One-off costs).
+const fn price(crystals: u32, alloys: u32, essence: u32, flux: u32) -> Price {
+    Price {
+        crystals,
+        supplies: 0,
+        flux,
+        alloys,
+        essence,
+        recruits: 0,
+    }
+}
 
 /// Level `level` of `line`, requiring `requires`, the previous level.
 const fn level(name: &'static str, line: ResearchLine, level: u8, requires: Option<Tech>) -> TechDef {
-    let price = [L1, L2, L3][level as usize - 1];
+    let refined = if level >= 2 { LEVEL_REFINED } else { 0 };
+    let (alloys, essence) = if costs_essence(line) {
+        (0, refined)
+    } else {
+        (refined, 0)
+    };
     TechDef {
         name,
         line: Some(line),
         level,
-        cost: price.0,
+        cost: LEVEL_CRYSTALS,
         supplies: 0,
-        frames: price.1,
+        flux: if level >= 3 { LEVEL_REFINED } else { 0 },
+        alloys,
+        essence,
+        frames: LEVEL_FRAMES[level as usize - 1],
         requires,
         requires_structures: &[],
         requires_tunnel_tier: 0,
@@ -43,15 +72,18 @@ const fn level(name: &'static str, line: ResearchLine, level: u8, requires: Opti
     }
 }
 
-/// A one-off technology at [`ONE_OFF`]'s price, needing nothing beyond its building.
-const fn one_off(name: &'static str) -> TechDef {
+/// A one-off technology at `price` (its Supplies and Recruits unused), needing nothing beyond its building.
+const fn one_off(name: &'static str, price: Price) -> TechDef {
     TechDef {
         name,
         line: None,
         level: 0,
-        cost: ONE_OFF.0,
+        cost: price.crystals,
         supplies: 0,
-        frames: ONE_OFF.1,
+        flux: price.flux,
+        alloys: price.alloys,
+        essence: price.essence,
+        frames: ONE_OFF_FRAMES,
         requires: None,
         requires_structures: &[],
         requires_tunnel_tier: 0,
@@ -171,7 +203,7 @@ pub(crate) const PLASMA_DRILLS: TechDef = TechDef {
         job: Job::Mine,
         time: Ratio::new(25, 32), // `factions/colonists/units/drone.md > Gathering`
     }],
-    ..one_off("Plasma Drills")
+    ..one_off("Plasma Drills", price(100, 0, 100, 0))
 };
 /// Compact Storage: `factions/colonists/structures/structural_analyzer.md > Compact Storage`, an economic one-off: the
 /// Drone's CarryCapacity raised (`Effect::Carry`, `factions/colonists/units/drone.md > Gathering`), from its next load.
@@ -180,11 +212,11 @@ pub(crate) const COMPACT_STORAGE: TechDef = TechDef {
         kinds: &[ObjectKind::Drone],
         extra: 2, // `factions/colonists/units/drone.md > Gathering`
     }],
-    ..one_off("Compact Storage")
+    ..one_off("Compact Storage", price(100, 100, 0, 0))
 };
 /// Field Catalysts: `factions/colonists/structures/exophysics_engine.md > Field Catalysts`, an economic one-off. No
 /// effect yet (a later phase).
-pub(crate) const FIELD_CATALYSTS: TechDef = one_off("Field Catalysts");
+pub(crate) const FIELD_CATALYSTS: TechDef = one_off("Field Catalysts", price(100, 100, 0, 0));
 /// Charge Accelerators: `factions/colonists/structures/navigation_spire.md > Charge Accelerators`, the Carrier charges
 /// a passenger aboard faster (`Job::Charge`, `crate::service_aboard`), a charge under way at the new rate.
 pub(crate) const CHARGE_ACCELERATORS: TechDef = TechDef {
@@ -193,7 +225,7 @@ pub(crate) const CHARGE_ACCELERATORS: TechDef = TechDef {
         job: Job::Charge,
         time: Ratio::new(5, 8), // `factions/colonists/structures/navigation_spire.md > Charge Accelerators`
     }],
-    ..one_off("Charge Accelerators")
+    ..one_off("Charge Accelerators", price(0, 0, 100, 100))
 };
 /// Hangar Fabricators: `factions/colonists/structures/navigation_spire.md > Hangar Fabricators`, the Carrier repairs a
 /// passenger aboard faster (`Job::Repair` read as a speed, `crate::service_aboard`).
@@ -203,7 +235,7 @@ pub(crate) const HANGAR_FABRICATORS: TechDef = TechDef {
         job: Job::Repair,
         time: Ratio::new(2, 3), // `factions/colonists/structures/navigation_spire.md > Hangar Fabricators`
     }],
-    ..one_off("Hangar Fabricators")
+    ..one_off("Hangar Fabricators", price(0, 100, 0, 100))
 };
 /// Low-Latency Control: `factions/colonists/structures/relay_array.md > Low-Latency Control`, the Observer's,
 /// Transporter's and Drone's accelerations, and with them their top speeds (`Effect::Acceleration`,
@@ -213,7 +245,7 @@ pub(crate) const LOW_LATENCY_CONTROL: TechDef = TechDef {
         kinds: &[ObjectKind::Observer, ObjectKind::Transporter, ObjectKind::Drone],
         factor: Ratio::new(6, 5), // `factions/colonists/structures/relay_array.md > Low-Latency Control`
     }],
-    ..one_off("Low-Latency Control")
+    ..one_off("Low-Latency Control", price(150, 0, 150, 0))
 };
 /// Psionic Resonance: `factions/colonists/structures/psionic_amplifier.md > Psionic Resonance`, the Psion's energy pool
 /// holds more (`crate::energy`).
@@ -223,11 +255,11 @@ pub(crate) const PSIONIC_RESONANCE: TechDef = TechDef {
         pool: PoolUse::Energy,
         points: 50.0, // `factions/colonists/units/psion.md > Placeholder stats`
     }],
-    ..one_off("Psionic Resonance")
+    ..one_off("Psionic Resonance", price(0, 0, 100, 100))
 };
 /// Preservation: `factions/colonists/structures/psionic_amplifier.md > Preservation`, the Psion's ability: its gate
 /// (`OnSelfDef::gate`).
-pub(crate) const PRESERVATION: TechDef = one_off("Preservation");
+pub(crate) const PRESERVATION: TechDef = one_off("Preservation", price(150, 0, 150, 0));
 /// Power Cells: `factions/colonists/structures/fusion_core.md > Power Cells`, the Transporter's and the Shield
 /// Battery's energy pools hold more (`crate::energy`); the Psion's is Psionic Resonance's.
 pub(crate) const POWER_CELLS: TechDef = TechDef {
@@ -237,11 +269,11 @@ pub(crate) const POWER_CELLS: TechDef = TechDef {
         // `factions/colonists/units/transporter.md`, `factions/colonists/units/shield_battery.md > Placeholder stats`
         points: 50.0,
     }],
-    ..one_off("Power Cells")
+    ..one_off("Power Cells", price(100, 0, 100, 0))
 };
 /// Stasis Shield: `factions/colonists/structures/fusion_core.md > Research` (Stasis Shield), the Shield Battery's
 /// Stasis Shield spell's tech gate (`OnUnitDef::gate`). No effect of its own.
-pub(crate) const STASIS_SHIELD: TechDef = one_off("Stasis Shield");
+pub(crate) const STASIS_SHIELD: TechDef = one_off("Stasis Shield", price(150, 0, 150, 0));
 /// Wideband Sensors: `factions/colonists/structures/relay_array.md > Research` (Wideband Sensors), the Observer's
 /// sight, and with it its detection (`ObjectDef::detects_to_sight`).
 pub(crate) const WIDEBAND_SENSORS: TechDef = TechDef {
@@ -249,7 +281,7 @@ pub(crate) const WIDEBAND_SENSORS: TechDef = TechDef {
         kinds: &[ObjectKind::Observer],
         gu: 3.0, // `factions/colonists/units/observer.md > Placeholder stats`
     }],
-    ..one_off("Wideband Sensors")
+    ..one_off("Wideband Sensors", price(100, 0, 100, 0))
 };
 
 #[cfg(test)]
@@ -257,7 +289,7 @@ mod tests {
     use super::*;
 
     /// Each line's three levels: named by level, each needing only the one before it (no building), at the level
-    /// prices.
+    /// prices: 100 Space Crystals each, the building's resource from Level 2, Flux at Level 3.
     #[test]
     fn the_lines_follow_the_design() {
         let lines = [
@@ -273,7 +305,12 @@ mod tests {
             let mut previous = None;
             for (i, &tech) in line.techs().iter().enumerate() {
                 let def = tech.def();
-                let (cost, frames) = [(100, 1920), (175, 2400), (250, 2880)][i];
+                let frames = [1920, 2400, 2880][i];
+                // The building's resource from Level 2, and Flux at Level 3.
+                let refined = [0, 100, 100][i];
+                let essence_line = matches!(line, ResearchLine::ShieldGenerators | ResearchLine::EnergyWeapons);
+                let (alloys, essence) = if essence_line { (0, refined) } else { (refined, 0) };
+                let flux = [0, 0, 100][i];
                 assert_eq!(
                     (def.name, def.line, def.level, def.requires, def.requires_structures),
                     (
@@ -287,31 +324,33 @@ mod tests {
                 );
                 assert_eq!(
                     (def.cost, def.supplies, def.frames, def.requires_tunnel_tier),
-                    (cost, 0, frames, 0)
+                    (100, 0, frames, 0)
                 );
+                assert_eq!((def.alloys, def.essence, def.flux), (alloys, essence, flux), "{tech:?}");
                 previous = Some(tech);
             }
             assert_eq!(line.techs().len(), 3);
         }
     }
 
-    /// The eleven one-offs: no line, nothing required, 150 SC and 1920 frames.
+    /// The eleven one-offs: no line, nothing required, 1920 frames, each at its price in Space Crystals, Alloys,
+    /// Essence and Flux.
     #[test]
     fn the_one_offs_follow_the_design() {
         let one_offs = [
-            (Tech::PlasmaDrills, "Plasma Drills"),
-            (Tech::CompactStorage, "Compact Storage"),
-            (Tech::FieldCatalysts, "Field Catalysts"),
-            (Tech::ChargeAccelerators, "Charge Accelerators"),
-            (Tech::HangarFabricators, "Hangar Fabricators"),
-            (Tech::LowLatencyControl, "Low-Latency Control"),
-            (Tech::PsionicResonance, "Psionic Resonance"),
-            (Tech::Preservation, "Preservation"),
-            (Tech::PowerCells, "Power Cells"),
-            (Tech::StasisShield, "Stasis Shield"),
-            (Tech::WidebandSensors, "Wideband Sensors"),
+            (Tech::PlasmaDrills, "Plasma Drills", (100, 0, 100, 0)),
+            (Tech::CompactStorage, "Compact Storage", (100, 100, 0, 0)),
+            (Tech::FieldCatalysts, "Field Catalysts", (100, 100, 0, 0)),
+            (Tech::ChargeAccelerators, "Charge Accelerators", (0, 0, 100, 100)),
+            (Tech::HangarFabricators, "Hangar Fabricators", (0, 100, 0, 100)),
+            (Tech::LowLatencyControl, "Low-Latency Control", (150, 0, 150, 0)),
+            (Tech::PsionicResonance, "Psionic Resonance", (0, 0, 100, 100)),
+            (Tech::Preservation, "Preservation", (150, 0, 150, 0)),
+            (Tech::PowerCells, "Power Cells", (100, 0, 100, 0)),
+            (Tech::StasisShield, "Stasis Shield", (150, 0, 150, 0)),
+            (Tech::WidebandSensors, "Wideband Sensors", (100, 0, 100, 0)),
         ];
-        for (tech, name) in one_offs {
+        for (tech, name, price) in one_offs {
             let def = tech.def();
             assert_eq!(
                 (
@@ -325,7 +364,8 @@ mod tests {
                 (name, None, 0, None, &[][..], 0),
                 "{tech:?}"
             );
-            assert_eq!((def.cost, def.supplies, def.frames), (150, 0, 1920), "{tech:?}");
+            assert_eq!((def.supplies, def.frames), (0, 1920), "{tech:?}");
+            assert_eq!((def.cost, def.alloys, def.essence, def.flux), price, "{tech:?}");
         }
     }
 

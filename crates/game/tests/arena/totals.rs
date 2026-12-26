@@ -79,9 +79,10 @@ fn each_sides_army_and_research_are_totalled_apart() {
     assert!(all_in_view(&mut app), "with side 2's research shown");
 }
 
-/// A Psion's Flux and a Disciple's Recruit are each a figure of their own, after the army's Space Crystals.
+/// A Disciple's Recruit is a figure of its own, after the army's Space Crystals, and a Psion counts what it charges:
+/// its Essence and Flux as Space Crystals (`sc_sim::defs::ColonistsRules::refined_as_crystals`).
 #[test]
-fn flux_and_recruits_are_figures_of_their_own() {
+fn recruits_are_a_figure_of_their_own_and_a_psion_counts_what_it_charges() {
     let mut app = arena_setup();
     act(
         &mut app,
@@ -93,9 +94,8 @@ fn flux_and_recruits_are_figures_of_their_own() {
     place(&mut app, 0, ObjectKind::Psion, at(10, 20));
     place(&mut app, 1, ObjectKind::Disciple, at(10, 40));
     let (psion, disciple) = (price(ObjectKind::Psion).unwrap(), price(ObjectKind::Disciple).unwrap());
-    assert!(psion.flux > 0 && disciple.recruits == 1);
-    let flux = format!("Army: {} Space Crystals, {} Flux", psion.crystals, psion.flux);
-    assert_eq!(totals(&mut app, ONE), [flux.as_str(), NO_RESEARCH]);
+    assert_eq!((psion.crystals, psion.flux, disciple.recruits), (200, 0, 1));
+    assert_eq!(totals(&mut app, ONE), ["Army: 200 Space Crystals", NO_RESEARCH]);
     let recruit = format!("Army: {} Space Crystals, 1 Recruit", disciple.crystals);
     assert_eq!(totals(&mut app, TWO), [recruit.as_str(), NO_RESEARCH]);
 }

@@ -28,7 +28,7 @@ fn a_cancel_turns_it_back_into_the_drone_with_the_fraction_of_its_hp() {
                 SimEvent::TransformCancelled {
                     id: id(2),
                     kind: Beacon,
-                    refund: 0
+                    refund: sc_sim::economy::Price::default()
                 },
                 SimEvent::KindChanged {
                     id: id(2),

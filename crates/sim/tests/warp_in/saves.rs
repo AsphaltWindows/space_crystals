@@ -30,7 +30,7 @@ fn warp_ins_go_on_alike_after_a_save_and_in_a_replay() {
         completions(&t),
         [(642, 4, EgressNode), (1159, 2, EgressNode), (1280, 1, RoboPortal)]
     );
-    assert_eq!(cancellations(&t), [(500, 2, BioPortal, 112)]);
+    assert_eq!(cancellations(&t), [(500, 2, BioPortal, 75)]);
     let replay: Replay = serde_json::from_str(&serde_json::to_string(t.replay()).unwrap()).unwrap();
     assert_eq!(replay.run().state_hash(), t.sim().state_hash());
 }

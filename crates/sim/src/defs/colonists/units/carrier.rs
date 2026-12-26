@@ -86,12 +86,12 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
 /// Prerequisite`: the Star Portal's W; a Navigation Spire must stand.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Carrier,
-    cost: 400,
+    cost: 0,
     frames: secs(60.0),
     requires: &[ObjectKind::NavigationSpire],
     supplies: 0,
-    flux: 0,
-    alloys: 0,
+    flux: 150,
+    alloys: 250,
     essence: 0,
 };
 
@@ -178,7 +178,11 @@ mod tests {
         assert!(crate::service_aboard::overcharge(unit.service_aboard.as_ref().unwrap()).is_some());
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (400, 1920, &[ObjectKind::NavigationSpire][..])
+            (0, 1920, &[ObjectKind::NavigationSpire][..])
+        );
+        assert_eq!(
+            (RECIPE.supplies, RECIPE.flux, RECIPE.alloys, RECIPE.essence),
+            (0, 150, 250, 0)
         );
     }
 }

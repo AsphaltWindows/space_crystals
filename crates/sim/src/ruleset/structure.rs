@@ -50,7 +50,9 @@ impl fmt::Display for RuleField {
 ///   held (`toggle::gate`);
 /// - `AbilityDef::gate`, an area ability's Tech gate: checked at each command (`Sim::can_throw`);
 /// - `TargetType::AoE`'s `blast`, the BlastDomain: fixed as each shot is fired (`combat::area::blast_domain`), so a
-///   change takes the shots fired after it.
+///   change takes the shots fired after it;
+/// - `ColonistsRules::refined_as_crystals`: read as each price is charged (`economy::Price::charged`), as a cost's
+///   numbers are; a Warp In and a portal upgrade under way keep what they paid, which their cancels refund.
 const FREE: &[(&str, &str)] = &[
     ("Recipe", "requires"),
     ("StructureDef", "requires"),
@@ -58,6 +60,7 @@ const FREE: &[(&str, &str)] = &[
     ("ProductionDef", "default_rally"),
     ("ModeToggleDef", "gate"),
     ("AbilityDef", "gate"),
+    ("ColonistsRules", "refined_as_crystals"),
     ("TargetType", "blast"),
 ];
 

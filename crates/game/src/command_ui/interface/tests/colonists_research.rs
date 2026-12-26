@@ -203,18 +203,20 @@ fn the_queue_holds_five_and_refuses_a_sixth() {
     assert_eq!(press(&shown, q), SlotPress::Nothing);
 }
 
-/// In a game: with Shield Generators Level 1 and Plasma Drills queued (paid), X is live, pressing Cancel Upgrade; each
-/// cancel takes the last one off and gives its Space Crystals back in full, and the key shows that research again.
+/// In a game: with Shield Generators Level 1 and Plasma Drills queued (paid, Plasma Drills' Essence as Space
+/// Crystals: `sc_sim::defs::ColonistsRules::refined_as_crystals`), X is live, pressing Cancel Upgrade; each cancel
+/// takes the last one off and gives its Space Crystals back in full, and the key shows that research again.
 #[test]
 fn x_takes_the_last_queued_research_off_with_its_full_refund() {
     use PanelCommand::CancelProduction;
+    let charged = |tech| sc_sim::economy::price::tech_price(tech).crystals;
     let (q, e) = (slot(0, 0), slot(0, 2));
     let mut t = core_game(100_000);
     let bank = crystals(&t);
     t.at(2, P1, core_command(ProductionCommand::Research(SG1)));
     t.at(2, P1, core_command(ProductionCommand::Research(PD)));
     t.run_until(2);
-    assert_eq!(crystals(&t), bank - SG1.def().cost - PD.def().cost, "paid at queue");
+    assert_eq!(crystals(&t), bank - charged(SG1) - charged(PD), "paid at queue");
     let shown = core_panel(&t);
     assert_eq!(
         press(&shown, X),
@@ -222,7 +224,7 @@ fn x_takes_the_last_queued_research_off_with_its_full_refund() {
     );
     t.at(3, P1, core_command(ProductionCommand::CancelProduction));
     t.run_until(3);
-    assert_eq!(crystals(&t), bank - SG1.def().cost, "the last one refunded in full");
+    assert_eq!(crystals(&t), bank - charged(SG1), "the last one refunded in full");
     let shown = core_panel(&t);
     assert_eq!(key(&shown, e), Some((research(PD), ButtonLook::Common)));
     assert_eq!(key(&shown, q), Some((research(SG2), ButtonLook::Disabled)));

@@ -1,8 +1,9 @@
-//! The Observer (`factions/colonists/units/observer.md`): the Robo Portal trains it for 75 Space Crystals over 320
-//! frames once a Relay Array stands; it leaves the portal in the air and flies to the rally point; its enemy can
-//! neither select nor target it even inside their sight, and area damage still hurts it; within 10 grid units of a
-//! hidden enemy object (a Twister's mine) it makes the object targetable for its owner, and loses it again once it
-//! moves away (`systems/mechanics/stealth_and_detection.md`).
+//! The Observer (`factions/colonists/units/observer.md`): the Robo Portal trains it for 50 Space Crystals and 50
+//! Essence, charged as 100 Space Crystals (`sc_sim::defs::ColonistsRules::refined_as_crystals`), over 320 frames once a
+//! Relay Array stands; it leaves the portal in the air and flies to the rally point; its enemy can neither select nor
+//! target it even inside their sight, and area damage still hurts it; within 10 grid units of a hidden enemy object (a
+//! Twister's mine) it makes the object targetable for its owner, and loses it again once it moves away
+//! (`systems/mechanics/stealth_and_detection.md`).
 
 use sc_sim::combat::object_domain;
 use sc_sim::defs::Domain;
@@ -67,7 +68,7 @@ fn observers(t: &TestSim) -> Vec<ObjectId> {
     t.sim().objects().filter(|o| o.kind == Observer).map(|o| o.id).collect()
 }
 
-/// Without a Relay Array the Robo Portal refuses the Observer; with one, it trains it for 75 Space Crystals over 320
+/// Without a Relay Array the Robo Portal refuses the Observer; with one, it trains it for 100 Space Crystals over 320
 /// frames, a Drone still for 50 over 160; the Observer has its stats and is always invisible.
 #[test]
 fn the_robo_portal_trains_an_observer_only_with_a_relay_array() {
@@ -82,7 +83,7 @@ fn the_robo_portal_trains_an_observer_only_with_a_relay_array() {
     let mut t = portal(true);
     t.at(2, P1, train(Observer));
     t.step().step().step();
-    assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 75);
+    assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 100);
     t.run_until(2 + 600);
     assert!(observers(&t).is_empty(), "not yet");
     t.run_until(2 + 640 + 40);

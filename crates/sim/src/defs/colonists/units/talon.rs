@@ -80,13 +80,13 @@ pub(crate) const TALON: ObjectDef = ObjectDef {
 /// `factions/colonists/units/talon.md > Placeholder stats`: the Star Portal's Q.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Talon,
-    cost: 175,
+    cost: 100,
     frames: secs(25.0),
     requires: &[],
     supplies: 0,
     flux: 0,
-    alloys: 0,
-    essence: 0,
+    alloys: 25,
+    essence: 50,
 };
 
 #[cfg(test)]
@@ -137,6 +137,10 @@ mod tests {
             ),
             (4, 2, 4, 10)
         );
-        assert_eq!((RECIPE.cost, RECIPE.frames, RECIPE.requires), (175, 800, &[][..]));
+        assert_eq!((RECIPE.cost, RECIPE.frames, RECIPE.requires), (100, 800, &[][..]));
+        assert_eq!(
+            (RECIPE.supplies, RECIPE.flux, RECIPE.alloys, RECIPE.essence),
+            (0, 0, 25, 50)
+        );
     }
 }
